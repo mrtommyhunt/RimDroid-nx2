@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euxo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 sdk="$root/.mono-sdk"; nx="$root/.mono-nx"; runtime="$root/.runtime"
 mono="$sdk/dotnet_runtime/artifacts/obj/mono/libnx.arm64.Debug/out/lib/libmonosgen-2.0.a"
@@ -9,9 +9,15 @@ test -f "$mono";test -f "$source_header"
 export PATH="$DEVKITPRO/devkitA64/bin:$PATH"
 mkdir -p "$root/.objects"
 # Preserve exact original archive member identity, and verify public symbol replacement.
-member="$(aarch64-none-elf-ar t "$mono" | grep -E '(^|/)mono-codeman-libnx\.c\.o$')"
+aarch64-none-elf-ar t "$mono" > "$root/.objects/archive-members.txt"
+aarch64-none-elf-nm -A --defined-only "$mono" > "$root/.objects/archive-before.symbols"
+member="$(awk -F: '/ [Tt] nx_jit_new$/ {print $(NF-1)}' "$root/.objects/archive-before.symbols")"
+printf 'Allocator member by symbol: %s\n' "$member"
+test -n "$member"
 test "$(printf '%s\n' "$member" | wc -l)" = 1
-test "$member" = mono-codeman-libnx.c.o
+case "$member" in */*|*..*) echo "Unexpected archive member path"; exit 1;; esac
+grep -Fx "$member" "$root/.objects/archive-members.txt"
+test "$(grep -Fxc "$member" "$root/.objects/archive-members.txt")" = 1
 aarch64-none-elf-ar p "$mono" "$member" > "$root/.objects/original.o"
 aarch64-none-elf-gcc -c -O2 -g -Wall -Wextra -Werror -mcpu=cortex-a78c+crypto -mtp=soft -fPIE -D__SWITCH__ \
   -I"$headers" -I"$(dirname "$source_header")" -I"$DEVKITPRO/libounce/include" -I"$DEVKITPRO/portlibs/switch2/include" \
