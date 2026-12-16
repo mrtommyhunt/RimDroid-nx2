@@ -26,7 +26,16 @@ jobs:
           repository: ouncebrew/ounce-devkit
           path: .ounce-devkit-ci
       - name: Build toolchain Docker image
-        run: docker build -t rimdroid-ounce-devkit .ounce-devkit-ci
+        run: |
+          # Use a fresh anonymous Docker configuration to avoid stale runner credentials.
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
       - name: Build Switch 2 homebrew NRO
         run: |
           docker run --rm \
