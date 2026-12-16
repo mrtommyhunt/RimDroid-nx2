@@ -1,0 +1,50 @@
+name: Switch 2 bootstrap NRO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/bootstrap-native-nro]
+    paths:
+      - "switch2/**"
+      - ".github/workflows/switch2-bootstrap.yml"
+  pull_request:
+    paths:
+      - "switch2/**"
+      - ".github/workflows/switch2-bootstrap.yml"
+
+jobs:
+  nro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out RimDroid-NX2
+        uses: actions/checkout@v4
+      - name: Check out ounce-devkit
+        uses: actions/checkout@v4
+        with:
+          repository: ouncebrew/ounce-devkit
+          path: .ounce-devkit-ci
+      - name: Build toolchain Docker image
+        run: |
+          # Use a fresh anonymous Docker configuration to avoid stale runner credentials.
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Build Switch 2 homebrew NRO
+        run: |
+          docker run --rm \
+            -v "$PWD:/build/rimdroid-nx2" \
+            -w /build/rimdroid-nx2 \
+            rimdroid-ounce-devkit make -C switch2
+      - name: Upload NRO test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-bootstrap-nro
+          path: switch2/rimdroid-nx2.nro
+          if-no-files-found: error
