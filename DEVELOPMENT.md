@@ -11,8 +11,8 @@ Port RimDroid's RimWorld compatibility functionality to Nintendo Switch 2 homebr
 ## Milestones
 - [x] Fork upstream repository.
 - [x] Add isolated `switch2/` bootstrap and GitHub Actions build recipe on a development branch.
-- [ ] Confirm GitHub Actions succeeds and produces an NRO artifact.
-- [ ] Test bootstrap on physical Switch 2 / kaiHEN (console output, A/B, + exit).
+- [x] Confirm GitHub Actions succeeds and produces an NRO artifact ([run 49907397551](https://github.com/mrtommyhunt/RimDroid-nx2/actions/runs/49907397551)).
+- [x] Test bootstrap on physical Switch 2 / kaiHEN (all four checks passed; tester report).
 - [ ] Profile Switch 2 platform constraints, JIT and native runtime requirements.
 - [ ] Determine which upstream rendering/runtime paths can actually be ported.
 - [ ] Boot owned RimWorld game files (future research milestone).
@@ -23,3 +23,16 @@ Port RimDroid's RimWorld compatibility functionality to Nintendo Switch 2 homebr
 - Never distribute proprietary RimWorld content or bundle users' game files.
 - Prefer small hardware test programs before runtime or emulator work.
 - Keep unverified performance and compatibility claims clearly marked.
+
+## v0.0.1 hardware test record
+
+Tester: repository owner, physical Nintendo Switch 2 running kaiHEN. Reported in the project conversation. Build commit `2ac6bc54e1049768b0926c1875efe5ce4dd6329f`, artifact `17048772692`. Exact kaiHEN and firmware versions not reported.
+
+| Test | Result |
+|---|---|
+| NRO launches | PASS |
+| Console text renders | PASS |
+| A and B presses are identified correctly | PASS |
+| + exits cleanly | PASS |
+
+These are tester-reported results for one console, not independent certification or evidence of game compatibility. A duplicate CI run for the same commit failed; the successful push run produced the tested artifact. Preserve the original bootstrap as a fallback.
