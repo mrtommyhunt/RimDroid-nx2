@@ -1,0 +1,6 @@
+# v0.0.6 — source-built Mono interpreter staging
+This is a gated native runtime experiment, not a game or Unity Mono. The original C# Answer method returns 42; CI tests it on the host and links a real embedding harness using source-built native Mono and components. Reader-side synchronization and mapping lifetime remain unresolved. The device test is preflight only and MUST report no managed code executed. No switch/flag to bypass the gate. See TASK11.md and V005_HARDWARE.md.
+## Hardware preflight
+Extract both switch/ and rimdroid-nx2-v006/ to the SD root, preserving directories. Use fresh full-memory homebrew process. Launch rimdroid-nx2-mono-v006.nro, press A once, wait for stage log, then +. Send sdmc:/rimdroid-nx2-v006-XX.txt. Expected marker 6, JIT backend 0, dependencies present and MANAGED BLOCKED. No native return-42 substitute. Missing dependencies or unexpected backend = stop. No proprietary binaries.
+## Build
+Pinned MIT mono-nx and .NET runtime fork; upstream SDK verified by SHA-256; native runtime archive and components built from pinned source, SDK BCL/native system libs, ICU and zlib dependencies remain prebuilt. Source or link failure is fatal, no fallback. Archive digest, final ELF symbol list and checksum manifest in artifacts. Prior branches unchanged.
