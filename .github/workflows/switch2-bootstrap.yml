@@ -1,9 +1,9 @@
-name: Switch 2 diagnostics NRO
+name: Switch 2 runtime diagnostics NRO
 
 on:
   workflow_dispatch:
   push:
-    branches: [switch2/diagnostics-v0.0.2]
+    branches: [switch2/runtime-v0.0.3]
     paths:
       - "switch2/**"
       - ".github/workflows/switch2-bootstrap.yml"
@@ -63,4 +63,30 @@ jobs:
         with:
           name: rimdroid-nx2-v0.0.2-diagnostics
           path: switch2/diagnostics/rimdroid-nx2-diagnostics.nro
+          if-no-files-found: error
+      - name: Generate and validate synthetic fixture
+        run: |
+          python3 switch2/runtime-probe/generate_fixture.py
+          cc -std=c11 -Wall -Wextra -Werror switch2/runtime-probe/test_fixture.c -o /tmp/test-fixture
+          /tmp/test-fixture
+          readelf -h -l -s switch2/runtime-probe/rimdroid-nx2-v003-probe.so
+      - name: Build v0.0.3 runtime diagnostic NRO
+        run: |
+          docker run --rm \
+            -v "$PWD:/build/rimdroid-nx2" \
+            -w /build/rimdroid-nx2 \
+            rimdroid-ounce-devkit sh -c 'dkp-pacman -Q libounce libkaihen && make -C switch2/runtime-probe'
+      - name: Record v0.0.3 artifact checksums
+        run: |
+          cd switch2/runtime-probe
+          sha256sum rimdroid-nx2-runtime-v003.nro rimdroid-nx2-v003-probe.so > SHA256SUMS
+          cat SHA256SUMS
+      - name: Upload v0.0.3 runtime artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v0.0.3-runtime
+          path: |
+            switch2/runtime-probe/rimdroid-nx2-runtime-v003.nro
+            switch2/runtime-probe/rimdroid-nx2-v003-probe.so
+            switch2/runtime-probe/SHA256SUMS
           if-no-files-found: error
