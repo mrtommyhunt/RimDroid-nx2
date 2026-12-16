@@ -1,0 +1,129 @@
+name: Switch 2 Mono staging adaptation
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/mono-v0.0.5]
+    paths: ['switch2/mono-staging/**', '.github/workflows/switch2-mono-staging.yml']
+jobs:
+  allocator-nro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/dotnet_runtime
+          ref: 289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7
+          path: switch2/mono-staging/.runtime
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/mono-nx
+          ref: fec057748af9121d5cf363e772e817908d57c191
+          path: switch2/mono-staging/.mono-nx
+          persist-credentials: false
+      - name: Audit publication call sites
+        run: python3 switch2/mono-staging/audit.py switch2/mono-staging/.runtime > publication-sites.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v005-publication-audit
+          path: publication-sites.csv
+      - name: Verify Mono SDK
+        run: |
+          curl -fL --retry 3 https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip -o /tmp/mono-sdk.zip
+          echo '3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098  /tmp/mono-sdk.zip' | sha256sum -c -
+          unzip -q /tmp/mono-sdk.zip -d switch2/mono-staging/.mono-sdk
+      - uses: actions/checkout@v4
+        with:
+          repository: ouncebrew/ounce-devkit
+          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
+          path: .ounce-devkit-ci
+          persist-credentials: false
+      - name: Build SDK image
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Replace allocator from source and link genuine Mono NRO
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'dkp-pacman -Q libounce libkaihen; bash switch2/mono-staging/build_nro.sh' 2>&1 | tee allocator-build.log
+      - name: Package NRO and licences
+        run: |
+          root=switch2/mono-staging
+          mkdir -p "$root/artifact/switch"
+          cp "$root/.mono-nx/native/interpreter/rimdroid-nx2-mono-v005.nro" "$root/artifact/switch/"
+          cp "$root/README.md" "$root/artifact/"
+          cp "$root/.mono-nx/LICENSE" "$root/artifact/LICENSE-mono-nx.txt"
+          cp "$root/.runtime/LICENSE.TXT" "$root/artifact/LICENSE-dotnet-runtime.txt"
+          cp "$root/.runtime/THIRD-PARTY-NOTICES.TXT" "$root/artifact/"
+          cp LICENSE "$root/artifact/LICENSE-RimDroid.txt"
+          cp LICENSES/SWITCH2-SDK.txt "$root/artifact/"
+          curl -fL --retry 3 https://raw.githubusercontent.com/unicode-org/icu/release-77-1/LICENSE -o "$root/artifact/LICENSE-icu.txt"
+          (cd "$root/artifact" && sha256sum switch/*.nro > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v005-mono-staging
+          path: switch2/mono-staging/artifact/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rimdroid-nx2-v005-allocator-build-log
+          path: allocator-build.log
+          if-no-files-found: ignore
+  source-rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/dotnet_runtime
+          ref: 289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7
+          path: switch2/mono-staging/.runtime
+          persist-credentials: false
+      - name: Verify dependency SDK
+        run: |
+          curl -fL --retry 3 https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip -o /tmp/mono-sdk.zip
+          echo '3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098  /tmp/mono-sdk.zip' | sha256sum -c -
+          unzip -q /tmp/mono-sdk.zip -d switch2/mono-staging/.mono-sdk
+      - uses: actions/checkout@v4
+        with:
+          repository: ouncebrew/ounce-devkit
+          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
+          path: .ounce-devkit-ci
+          persist-credentials: false
+      - name: Build SDK image
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Attempt full native runtime rebuild from source
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext; bash switch2/mono-staging/source_rebuild.sh' 2>&1 | tee full-runtime-build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v005-full-runtime-source-build
+          path: switch2/mono-staging/full-runtime/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rimdroid-nx2-v005-full-source-log
+          path: full-runtime-build.log
+          if-no-files-found: ignore

@@ -1,0 +1,6 @@
+.runtime/
+.mono-nx/
+.mono-sdk/
+.objects/
+artifact/
+.notices/
