@@ -14,6 +14,10 @@ s=h.read_text()
 old="guint8* mono_codeman_disable_write_ex (void* write_address, const char* trace_line);"
 assert s.count(old)==1
 h.write_text(s.replace(old,old+"\n#if HOST_LIBNX\nguint8* mono_codeman_disable_write_range_ex (void* write_address, int size, const char* trace_line);\n#endif"))
+cmake=p/"utils/CMakeLists.txt"
+s=cmake.read_text()
+s += '\nif(HOST_LIBNX)\n    target_include_directories(utils_objects PRIVATE "$ENV{DEVKITPRO}/portlibs/switch2/include" "$ENV{DEVKITPRO}/libounce/include")\nendif()\n'
+cmake.write_text(s)
 c=p/"utils/mono-codeman.c"
 s=c.read_text()
 s += """
