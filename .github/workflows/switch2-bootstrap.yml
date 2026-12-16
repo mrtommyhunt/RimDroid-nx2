@@ -1,9 +1,9 @@
-name: Switch 2 bootstrap NRO
+name: Switch 2 diagnostics NRO
 
 on:
   workflow_dispatch:
   push:
-    branches: [switch2/bootstrap-native-nro]
+    branches: [switch2/diagnostics-v0.0.2]
     paths:
       - "switch2/**"
       - ".github/workflows/switch2-bootstrap.yml"
@@ -20,11 +20,15 @@ jobs:
     steps:
       - name: Check out RimDroid-NX2
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check out ounce-devkit
         uses: actions/checkout@v4
         with:
           repository: ouncebrew/ounce-devkit
           path: .ounce-devkit-ci
+          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
+          persist-credentials: false
       - name: Build toolchain Docker image
         run: |
           # Use a fresh anonymous Docker configuration to avoid stale runner credentials.
@@ -47,4 +51,16 @@ jobs:
         with:
           name: rimdroid-nx2-bootstrap-nro
           path: switch2/rimdroid-nx2.nro
+          if-no-files-found: error
+      - name: Build v0.0.2 diagnostics NRO
+        run: |
+          docker run --rm \
+            -v "$PWD:/build/rimdroid-nx2" \
+            -w /build/rimdroid-nx2 \
+            rimdroid-ounce-devkit make -C switch2/diagnostics
+      - name: Upload v0.0.2 diagnostics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v0.0.2-diagnostics
+          path: switch2/diagnostics/rimdroid-nx2-diagnostics.nro
           if-no-files-found: error
