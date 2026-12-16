@@ -1,0 +1,82 @@
+name: Switch 2 native Mono experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/mono-v0.0.4]
+    paths: ['switch2/mono-probe/**', '.github/workflows/switch2-mono.yml']
+jobs:
+  managed-and-nro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Compile and run original managed tests on host
+        run: |
+          dotnet build switch2/mono-probe/managed/Probe.csproj -c Release
+          dotnet switch2/mono-probe/managed/bin/Release/net9.0/Probe.dll
+      - name: Upload original managed test assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v004-managed-host
+          path: |
+            switch2/mono-probe/managed/bin/Release/net9.0/Probe.dll
+            switch2/mono-probe/managed/bin/Release/net9.0/Probe.runtimeconfig.json
+            switch2/mono-probe/managed/Probe.cs
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/mono-nx
+          ref: fec057748af9121d5cf363e772e817908d57c191
+          path: switch2/mono-probe/.mono-nx
+          persist-credentials: false
+      - name: Download and verify published Mono SDK
+        run: |
+          cd switch2/mono-probe
+          curl -fL --retry 3 https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip -o /tmp/mono-sdk.zip
+          echo '3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098  /tmp/mono-sdk.zip' | sha256sum -c -
+          unzip -q /tmp/mono-sdk.zip -d .mono-sdk
+      - uses: actions/checkout@v4
+        with:
+          repository: ouncebrew/ounce-devkit
+          path: .ounce-devkit-ci
+          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
+          persist-credentials: false
+      - name: Build SDK image
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Cross-link real Mono interpreter
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'dkp-pacman -Q libounce libkaihen; bash switch2/mono-probe/build_nro.sh' 2>&1 | tee mono-cross-link.log
+          test -s switch2/mono-probe/.mono-nx/native/interpreter/rimdroid-nx2-mono-v004.nro
+      - name: Fetch runtime dependency notices
+        run: |
+          mkdir -p switch2/mono-probe/.notices
+          curl -fL --retry 3 https://raw.githubusercontent.com/exelix11/dotnet_runtime/289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7/LICENSE.TXT -o switch2/mono-probe/.notices/LICENSE-dotnet-runtime.txt
+          curl -fL --retry 3 https://raw.githubusercontent.com/exelix11/dotnet_runtime/289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7/THIRD-PARTY-NOTICES.TXT -o switch2/mono-probe/.notices/THIRD-PARTY-NOTICES-dotnet.txt
+          curl -fL --retry 3 https://raw.githubusercontent.com/unicode-org/icu/release-77-1/LICENSE -o switch2/mono-probe/.notices/LICENSE-icu.txt
+      - name: Package NRO and open-source runtime
+        run: bash switch2/mono-probe/package.sh
+      - name: Upload actual Mono hardware experiment
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v004-mono-hardware
+          path: switch2/mono-probe/artifact/
+          if-no-files-found: error
+      - name: Upload cross-link log (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v004-build-log
+          path: mono-cross-link.log
+          if-no-files-found: ignore
