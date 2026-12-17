@@ -1,0 +1,33 @@
+----- Boot: Waylith v0.0.7 timestamp=1797550441 -----
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+Main stack bounds: PASS low=0x6bd5c1b000 high=0x6bd5d2b000 local=0x6bd5d286cf
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0x5ba8c82000 high=0x5ba8e81fd0 local=0x5ba8e81f1f
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+PAL threading diagnostic: PASS (native only)
+PAL diagnostic: PASS
+CORECLR BLOCKED: no runtime initialization, file mapping or dynamic executable publication.
+No managed code executed.
+Diagnostics exit requested
