@@ -1,0 +1,19 @@
+# Waylith v0.0.5 — CoreCLR PAL image mapping preflight
+
+Target remains user-owned Steam Linux RimWorld 1.7.5028 rev893. This NRO is a native platform diagnostic, not a linked CoreCLR host and not a game. Prior branches and v004 source build remain intact.
+
+## Hardware instructions
+1. Download and unzip the v005 native artifact. Copy only `rimdroid-nx2-waylith-v005.nro` to a new folder under `sdmc:/switch/`. The ELF is for symbolization, not execution.
+2. Use the same known-working kaiHEN/libounce environment with full application memory. No managed payload or game files needed.
+3. Launch and press A once. The app appends to `sdmc:/rimdroid-nx2-waylith.log` (the existing log). It checks upstream syscall hints without attempting those syscalls. It reserves one 12 KiB image with RX, R and RW pages, maps it using the documented kaiHEN image API, verifies permissions and original bytes, calls one immutable original ARM64 fixture, and changes only the RW data page before calling again. It then unmaps and verifies the heap restored before freeing. If cleanup is uncertain it logs and terminates the process without recycling backing pages.
+4. Expected native return values 42 and 43, image lifecycle PASS; CoreCLR remains explicitly BLOCKED. On failure send the last boot section. Press + to exit. No automatic reruns. Do not use v004 Switch 1 NRO for Switch 2 testing.
+
+## Why this is necessary
+The pinned upstream CoreCLR PAL's NativeMap uses process-code mapping and permission syscalls directly, including for data/file snapshots. NativeAcquireWritableView uses process-memory aliases and NativeReleaseWritableView flushes/invalidate whole views. The libounce staging backend doesn't have those same coherent alias semantics. The new test independently exercises the documented kaiHEN image API (different from JIT publication), including relative code-to-data addressing, which is needed for a future mapped-image adapter. No executable code is changed after mapping. The native fixture is not C#.
+
+A successful v005 does not show that CoreCLR PAL fixed-address mapping, partial unmap, executable heap, writable views, live patching, reader-side cache synchronization, thread suspension or GC are compatible. No direct syscall hints are treated as authorization or proof. A production port must implement data/immutable image mappings and JIT staging with correct ownership, lifetime and exact-range publication separately, then link the full source-built runtime and matched CoreLib. No proprietary binaries are included.
+
+## Evidence and source pins
+* [v004 CI success](https://github.com/mrtommyhunt/RimDroid-nx2/actions/runs/50144176108), commit 3e3df8371e144dceead610acaabf680e98ad13cb. [Source-built upstream example](https://github.com/mrtommyhunt/RimDroid-nx2/actions/runs/50144176108/artifacts/17160531634) is a libnx example, not verified on Switch 2.
+* [Upstream PAL map implementation](https://github.com/pixelomer/dotnet-runtime/blob/4a1e59e06fba330166a070eab784cc37a3232f6a/src/coreclr/pal/src/map/libnx/mapping.cpp), [VirtualProtect](https://github.com/pixelomer/dotnet-runtime/blob/4a1e59e06fba330166a070eab784cc37a3232f6a/src/coreclr/pal/src/map/libnx/virtual.cpp). SDK wrapper pin da840208eb6501c971a254bd6967500a58c4010f; upstream libnx pin 1ad156340a015986ceaedaaf8fba602d7fea2730.
+* [libounce 20261127 JIT source](https://github.com/ouncebrew/libounce/blob/20261127/nx/source/kernel/jit.c); [kaiHEN 20261201.1 API](https://github.com/ouncebrew/kaihen/blob/20261201.1/libkaihen/include/kaihen.h), protocol.h, and RO session.cpp image mapping implementation: verified R/RW/RX ranges, whole image unmap, possible rollback failure. SDK package checksums are unchanged from the working v012 SDK recipe. No external implementation copied. Original diagnostic is GPL-3.0-or-later; Makefile adapted from existing MIT project template.
