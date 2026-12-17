@@ -37,6 +37,17 @@ jobs:
           curl -fL --retry 3 https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip -o /tmp/mono-sdk.zip
           echo '3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098  /tmp/mono-sdk.zip' | sha256sum -c -
           unzip -q /tmp/mono-sdk.zip -d switch2/mono-aot/.mono-sdk
+      - name: Compile target AOT modules and audit ARM64 relocations
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v008-aot.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v008-aot-objects
+          path: |
+            switch2/mono-aot/aot-output/
+            switch2/mono-aot/aot-evidence/
+          if-no-files-found: error
       - uses: actions/checkout@v4
         with:
           repository: ouncebrew/ounce-devkit
@@ -60,10 +71,6 @@ jobs:
           name: rimdroid-nx2-v008-full-runtime-source-build
           path: switch2/mono-aot/full-runtime/
           if-no-files-found: error
-      - name: Compile target AOT modules and audit ARM64 relocations
-        run: |
-          set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v008-aot.log
       - name: Link source-built runtime and components into NRO
         run: |
           set -o pipefail
