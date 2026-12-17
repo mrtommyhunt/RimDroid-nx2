@@ -131,7 +131,7 @@ jobs:
       - name: Build instrumented source AOT cross-compiler
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext file; bash switch2/mono-aot/compiler_audit.sh' 2>&1 | tee source-cross-compiler.log
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext file llvm; bash switch2/mono-aot/compiler_audit.sh' 2>&1 | tee source-cross-compiler.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

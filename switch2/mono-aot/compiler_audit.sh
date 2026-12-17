@@ -15,6 +15,8 @@ if [ ! -f /usr/local/lib/libclang.so ]; then
     ln -s "$clang_so" /usr/local/lib/libclang.so
 fi
 ls -l /usr/local/lib/libclang.so
+command -v llvm-ar
+llvm-ar --version
 cd "$runtime"
 ./build.sh -s mono.aotcross /p:MonoGenerateOffsetsOSGroups=libnx
 export ROOTFS_DIR=

@@ -1,0 +1,2 @@
+# Source cross-compiler retry 2
+Run 50095840974, job 154454263280: the installed libclang symlink enabled target ARM64 offsets generation (MSBuild success; 0 warnings/errors). Host cross-compiler CMake subsequently failed at eng/native/configuretools.cmake:38: Unable to find toolchain executable. Name: 'ar', Prefix: 'llvm-'. No original MonoError captured yet. Add LLVM tools package and verify llvm-ar before building. Hardware source and package are unchanged; prior hardware job 154452276995 succeeded.
