@@ -20,6 +20,7 @@ extern int rd_nx_jit_try_free(JitAreaNode*);
 extern unsigned rd_nx_staging_abi(void);
 extern int rd_nx_managed_ready(void);
 extern int rd_nx_static_only(void);
+extern int rd_nx_probe_run(MonoImage*);
 static int fd=-1;
 static pthread_mutex_t log_lock=PTHREAD_MUTEX_INITIALIZER;
 static bool init_started=false;
@@ -63,7 +64,7 @@ static bool wait_for_user(void) {
 static void open_log(void) {
     char path[96];
     for(unsigned i=0;i<100;i++) {
-        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v009-%02u.txt",i);
+        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v010-%02u.txt",i);
         fd=open(path,O_CREAT|O_EXCL|O_WRONLY,0600);
         if(fd>=0){report("Log: %s\n",path);return;}
         if(errno!=EEXIST)break;
@@ -100,20 +101,20 @@ static void register_aot_modules(void) {
 
 int main(void) {
     console_ensure_init(); open_log();
-    report("RimDroid-NX2 v0.0.9 static AOT interpreter initialization experiment\n");
+    report("RimDroid-NX2 v0.0.10 checked managed class resolution experiment\n");
     report("Source-rebuilt Mono .NET 9; NOT Unity Mono.\nA: attempt guarded runtime initialization once; +: exit\n");
     report("Full source allocator marker: %u\n",rd_nx_staging_abi());
     char *build=mono_get_runtime_build_info();report("Runtime: %s\n",build?build:"unknown");if(build)mono_free(build);
-    if(fd<0||rd_nx_staging_abi()!=9||!wait_for_user())goto done;
+    if(fd<0||rd_nx_staging_abi()!=10||!wait_for_user())goto done;
     if(!gate()){
         report("MONO BLOCKED: unexpected JIT backend.\nNo managed code executed.\n");
         goto finish;
     }
-    bool files=required("sdmc:/rimdroid-nx2-v009/config.ini");
-    files=required("sdmc:/rimdroid-nx2-v009/Probe.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v009/lib_net9.0/System.Private.CoreLib.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v009/framework_net9.0/System.Runtime.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v009/etc/icudt77l.dat")&&files;
+    bool files=required("sdmc:/rimdroid-nx2-v010/config.ini");
+    files=required("sdmc:/rimdroid-nx2-v010/Probe.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v010/lib_net9.0/System.Private.CoreLib.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v010/framework_net9.0/System.Runtime.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v010/etc/icudt77l.dat")&&files;
     if(!files){report("MONO BLOCKED: runtime dependencies missing.\nNo managed code executed.\n");goto finish;}
     report("Stage: dependency presence check PASS (not assembly load).\n");
     if(fd<0)goto finish;
@@ -129,7 +130,7 @@ int main(void) {
     report("Static-only guard armed: no dynamic executable allocation, publication or mutation allowed.\n");
     if(fd<0)goto finish;
     init_started=true;
-    if(chdir("sdmc:/rimdroid-nx2-v009")!=0){
+    if(chdir("sdmc:/rimdroid-nx2-v010")!=0){
         report("Working directory FAIL errno=%d\n",errno);goto finish;
     }
     report("Stage: working directory set; initializing upstream runtime support.\n");
@@ -140,7 +141,7 @@ int main(void) {
     application_configure_mono();
     report("Mono loader configuration returned.\n");
     report("Starting real mono_jit_init (AOT+interpreter).\n");
-    MonoDomain *domain=mono_jit_init("rimdroid-v009");
+    MonoDomain *domain=mono_jit_init("rimdroid-v010");
     if(!domain){report("Mono initialization FAIL\n");goto finish;}
     report("Mono initialization PASS\n");
     char *version=mono_get_runtime_build_info();
@@ -150,23 +151,8 @@ int main(void) {
     MonoAssembly *assembly=mono_domain_assembly_open(domain,"Probe.dll");
     if(!assembly){report("Assembly load FAIL\n");goto cleanup;}
     MonoImage *image=mono_assembly_get_image(assembly);
-    MonoClass *klass=image?mono_class_from_name(image,"RimDroidNX2","Probe"):NULL;
-    if(!klass){report("Class resolution FAIL\n");goto cleanup;}
-    report("Original managed assembly/class load PASS\n");
-    const char *methods[]={"Answer"};
-    for(unsigned i=0;i<sizeof(methods)/sizeof(methods[0]);i++){
-        MonoMethod *m=mono_class_get_method_from_name(klass,methods[i],0);
-        MonoObject *exc=NULL;
-        report("Invoking managed %s\n",methods[i]);
-        MonoObject *value=m?mono_runtime_invoke(m,NULL,NULL,&exc):NULL;
-        if(!value||exc){report("Managed %s FAIL (missing method/exception)\n",methods[i]);break;}
-        void *unboxed=mono_object_unbox(value);
-        if(!unboxed){report("Managed unbox FAIL\n");break;}
-        int actual=*(int*)unboxed;
-        report("Managed %s: %s (%d, expected 42)\n",methods[i],actual==42?"PASS":"FAIL",actual);
-        if(actual!=42)break;
-        report("GENUINE MANAGED INVOCATION PASS\n");
-    }
+    int probe_result=rd_nx_probe_run(image);
+    report("Probe diagnostic returned %d (0 = managed PASS)\n",probe_result);
 cleanup:
     report("Calling mono_jit_cleanup\n"); mono_jit_cleanup(domain);
     report("Mono cleanup returned\n");

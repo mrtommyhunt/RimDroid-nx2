@@ -1,8 +1,8 @@
-name: Switch 2 Mono static-only initialization experiment
+name: Switch 2 Mono checked class resolution experiment
 on:
   workflow_dispatch:
   push:
-    branches: [switch2/mono-v0.0.9]
+    branches: [switch2/mono-v0.0.10]
     paths: ['switch2/mono-aot/**', '.github/workflows/switch2-mono-aot.yml']
 jobs:
   source-runtime-nro:
@@ -40,10 +40,10 @@ jobs:
       - name: Compile target AOT modules and audit ARM64 relocations
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v009-aot.log
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v010-aot.log
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v009-aot-objects
+          name: rimdroid-nx2-v010-aot-objects
           path: |
             switch2/mono-aot/aot-output/
             switch2/mono-aot/aot-evidence/
@@ -68,13 +68,13 @@ jobs:
           docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext file; bash switch2/mono-aot/source_rebuild.sh' 2>&1 | tee full-runtime-build.log
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v009-full-runtime-source-build
+          name: rimdroid-nx2-v010-full-runtime-source-build
           path: switch2/mono-aot/full-runtime/
           if-no-files-found: error
       - name: Link source-built runtime and components into NRO
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/build_nro.sh 2>&1 | tee mono-v009-link.log
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/build_nro.sh 2>&1 | tee mono-v010-link.log
       - name: Package and check runtime dependencies
         run: |
           root=switch2/mono-aot
@@ -87,17 +87,17 @@ jobs:
           (cd "$root/artifact" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v009-mono-aot
+          name: rimdroid-nx2-v010-mono-aot
           path: switch2/mono-aot/artifact/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rimdroid-nx2-v009-full-source-log
+          name: rimdroid-nx2-v010-full-source-log
           path: |
             full-runtime-build.log
-            mono-v009-link.log
-            mono-v009-aot.log
+            mono-v010-link.log
+            mono-v010-aot.log
             switch2/mono-aot/aot-evidence/
           if-no-files-found: ignore
 

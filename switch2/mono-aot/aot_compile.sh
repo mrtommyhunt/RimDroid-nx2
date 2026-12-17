@@ -55,3 +55,5 @@ PY
 (cd "$root/aot-output" && sha256sum *.o > "$root/aot-evidence/objects.sha256")
 
 python3 "$root/audit_aot.py" "$root/aot-evidence" | tee "$root/aot-evidence/trampoline-audit.txt"
+
+python3 "$root/probe_audit.py" "$root/aot-input/Probe.dll" "$root/aot-output/Probe.dll.o" "$root/aot-evidence/rd_probe_identity.h" | tee "$root/aot-evidence/probe-metadata-audit.txt"

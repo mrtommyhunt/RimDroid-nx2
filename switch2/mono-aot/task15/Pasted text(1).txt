@@ -1,0 +1,184 @@
+TASK 15 — Class-resolution failure analysis (v0.0.9)
+Immediate finding
+The v0.0.9 source, the native lookup strings, and a locally rebuilt proxy Probe.dll all agree on the managed identity:
+
+namespace: RimDroidNX2
+class: Probe
+method: Answer
+signature: static, zero parameters, returns System.Int32 (I4)
+expected class token in the local proxy: 0x020000002
+Therefore the hardware mono_class_from_name(image, "RimDroidNX2", "Probe") == NULL is not explained by a namespace/class/method typo.
+
+The strongest source-supported explanation is an AOT class-name-cache short-circuit:
+
+mini_init installs Mono's get_class_from_name callback as mono_aot_get_class_from_name (dotnet_runtime/src/mono/mono/mini/mini-runtime.c:4749; Unity equivalent unity-mono-c11bc9ad/mono/mini/mini-runtime.c:4551).
+mono_class_from_name_checked_aux calls that callback before the ordinary MonoImage name cache (dotnet_runtime/.../metadata/class.c:3411-3425; Unity mono/metadata/class.c:3284-3297).
+The AOT callback returns TRUE even when the AOT class-name table has no match, with *klass = NULL (dotnet_runtime/.../mini/aot-runtime.c:2779; Unity mono/mini/aot-runtime.c:2946).
+When the callback returns TRUE, mono_class_from_name_checked_aux returns the callback result and never consults normal TypeDef metadata.
+The public mono_class_from_name() wrapper calls mono_error_cleanup() and swallows any MonoError (dotnet_runtime/.../metadata/class.c:3568-3579; Unity mono/metadata/class.c:3443-3453).
+This exactly matches the observed symptom: assembly open and AOT attachment pass, no dynamic executable-memory guard violation is reported, but public class lookup returns NULL before method lookup/invocation.
+
+This is a leading explanation, not a final proof until the exact CI Probe.dll and runtime diagnostics are inspected.
+
+Scope and evidence labels
+Static (v0.0.9): branch switch2/mono-v0.0.9, HEAD 7d33aebf1ca439b2fb532e4ba941d56aefd79604.
+Static (289cdaa): exelix11/dotnet_runtime commit 289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7, the runtime rebuilt by v0.0.9.
+Static (Unity): Unity-Technologies/mono commit c11bc9adba5d9dcad976d64b295bca8424fa41cd, Unity 2022.3 fork.
+Executed locally: host build and metadata parse of a proxy Probe.dll from v0.0.9 source. See PROBE_METADATA_REPORT.md.
+Blocked: exact CI artifact download; GitHub returned HTTP 401 / browser sign-in required.
+User-reported hardware (accepted, not re-executed here): static AOT module registration; CoreLib AOT attachment; exception trampoline initialization; GC/finalizer startup; full Mono runtime initialization; Probe.dll open/AOT attachment; Mono cleanup; no reported dynamic executable-memory safety-guard violation; class lookup returned NULL; managed invocation not reached.
+Not executed here: no Switch 2 device, kaiHEN runtime, devkit toolchain, or managed execution.
+1. Exact call path in v0.0.9
+From switch2/mono-aot/main.c:149-167:
+
+MonoAssembly *assembly=mono_domain_assembly_open(domain,"Probe.dll");
+if(!assembly){report("Assembly load FAIL\n");goto cleanup;}
+MonoImage *image=mono_assembly_get_image(assembly);
+MonoClass *klass=image?mono_class_from_name(image,"RimDroidNX2","Probe"):NULL;
+if(!klass){report("Class resolution FAIL\n");goto cleanup;}
+...
+MonoMethod *m=mono_class_get_method_from_name(klass,"Answer",0);
+MonoObject *value=m?mono_runtime_invoke(m,NULL,NULL,&exc):NULL;
+The failure point is before mono_class_get_method_from_name and before mono_runtime_invoke. This is important: no managed method body has executed in the reported failing run.
+
+2. Runtime resolution path (static, 289cdaa)
+2.1 Public API to checked API
+dotnet_runtime/src/mono/mono/metadata/class.c:3568-3579:
+
+MonoClass *
+mono_class_from_name (MonoImage *image, const char* name_space, const char *name)
+{
+	MonoClass *klass;
+	MONO_ENTER_GC_UNSAFE;
+	ERROR_DECL (error);
+
+	klass = mono_class_from_name_checked (image, name_space, name, error);
+	mono_error_cleanup (error); /* FIXME Don't swallow the error */
+	MONO_EXIT_GC_UNSAFE;
+	return klass;
+}
+Consequence: the public API cannot distinguish “not found” from “metadata/class-load error” at the call site.
+
+2.2 Checked API to auxiliary lookup
+mono_class_from_name_checked() (class.c:3540-3556) calls mono_class_from_name_checked_aux(..., case_sensitive = TRUE, error).
+
+mono_class_from_name_checked_aux() (class.c:3383+) begins with the runtime callback:
+
+if (table_info_get_rows (&image->tables [MONO_TABLE_EXPORTEDTYPE]) == 0 && case_sensitive) {
+	gboolean res = mono_get_runtime_callbacks ()->get_class_from_name (image, name_space, name, &klass);
+	if (res) {
+		if (!klass) {
+			klass = search_modules (image, name_space, name, case_sensitive, error);
+			if (!is_ok (error))
+				return NULL;
+		}
+		if (nested)
+			return klass ? return_nested_in (klass, nested, case_sensitive) : NULL;
+		else
+			return klass;
+	}
+}
+Probe.dll has no EXPORTEDTYPE rows in the local proxy, so this branch is active. If get_class_from_name() returns TRUE, the ordinary mono_image_init_name_cache() / image->name_cache lookup later in the function is skipped.
+
+2.3 Callback installation
+dotnet_runtime/src/mono/mono/mini/mini-runtime.c:4743-4750:
+
+callbacks.get_cached_class_info = mono_aot_get_cached_class_info;
+callbacks.get_class_from_name = mono_aot_get_class_from_name;
+This is installed during mini_init, before the later mono_domain_assembly_open() call in v0.0.9. In MONO_AOT_MODE_INTERP, mono_aot_only and mono_use_interpreter are set, but the AOT callbacks remain installed (mini/driver.c:2795-2807).
+
+2.4 AOT callback behavior on a cache miss
+dotnet_runtime/src/mono/mono/mini/aot-runtime.c:2665+:
+
+Returns FALSE if there is no AOT module or no class_name_table. In that case mono_class_from_name_checked_aux() falls through to normal metadata lookup.
+Reads table_size = amodule->class_name_table[0]; the dotnet runtime version returns FALSE if table_size == 0.
+Hashes the requested full name as name_space + "." + name, i.e. RimDroidNX2.Probe.
+Walks the hash chain and compares decoded TypeDef namespace/name.
+On a match, calls mono_class_get_checked(image, token, error).
+On a chain miss, unlocks and returns TRUE with klass still NULL (aot-runtime.c:2770-2779).
+That final TRUE is the problematic case. It tells the metadata layer “the AOT cache answered this lookup”; the answer itself is “no class”.
+
+2.5 AOT class-name table emission
+dotnet_runtime/src/mono/mono/mini/aot-compiler.c:15608 calls emit_class_name_table(acfg) unconditionally for AOT output. emit_class_name_table() (aot-compiler.c:11727+) iterates every TypeDef row, computes token = MONO_TOKEN_TYPE_DEF | (i + 1), hashes the full type name, and stores the token in the table.
+
+For the local proxy Probe.dll, the expected entry is token 0x020000002 with full name RimDroidNX2.Probe. The exact CI AOT object was not available for inspection in this session.
+
+3. Why this fits the reported hardware state
+Reported observation	Fit with AOT name-cache short-circuit
+Static AOT registration reaches class lookup	AOT callbacks are installed and modules are attached before lookup.
+Probe.dll open/AOT attach passes	image->aot_module exists, so the AOT callback is eligible and may return TRUE.
+No dynamic executable-memory guard violation	AOT name lookup reads static data; no codegen or live patch is required to return TRUE/NULL.
+Public lookup returns NULL	Callback miss returns TRUE with klass=NULL; checked aux returns NULL; public wrapper swallows MonoError.
+Managed invocation not reached	The if(!klass) branch jumps to cleanup before method lookup/invoke.
+4. Ranked failure modes
+Rank 1 — AOT class-name table miss or stale/misassociated table
+The AOT callback is active for the loaded Probe.dll image but its class-name table does not yield RimDroidNX2.Probe. Possible causes:
+
+the AOT object was generated from a different or stale Probe.dll;
+the packaged Probe.dll differs from the AOT input despite package.sh's intended cmp guard;
+the AOT module attached to the image is not the Probe module (for example, module association/GOT data issue);
+static AOT data pointer/relocation handling on Switch 2 yields a table whose table_size is nonzero but whose hash chain does not contain the expected token.
+This is the most consistent explanation with “assembly opens/AOT attach passes; class lookup fails quietly.”
+
+Rank 2 — mono_class_get_checked() fails for the found token
+If the hash chain does contain token 0x020000002, the AOT callback calls mono_class_get_checked(). A metadata/class-load error can still leave *klass = NULL while returning TRUE. The public API then hides the error. The checked-variant diagnostic below distinguishes this case.
+
+Rank 3 — Exact CI artifact differs from the local proxy
+The local proxy matches source, but the CI Probe.dll was not downloaded here. A build/package mismatch would change the conclusion. Artifact verification is mandatory before drawing a final root cause.
+
+Rank 4 — Ordinary metadata name-cache failure
+Less likely because the source/proxy strings match and runtime initialization/assembly open passed, but still possible if metadata memory is corrupted. A direct token lookup test below distinguishes it.
+
+5. What has been ruled out
+Source namespace typo: ruled out by Probe.cs and main.c.
+Source class-name typo: ruled out by Probe.cs and main.c.
+Method-name/arity/return-type mismatch in source: ruled out by Probe.cs, host/Program.cs, main.c, and local proxy metadata.
+Guard-triggered dynamic codegen: not reported on hardware, and not needed to explain this quiet NULL result.
+6. What is not yet proven
+Exact CI Probe.dll bytes and metadata.
+Which AOT module is attached to the Probe.dll MonoImage at runtime.
+Whether the AOT class-name table contains RimDroidNX2.Probe.
+Whether MonoError is set during the failed checked lookup.
+Whether direct token resolution succeeds on hardware.
+7. Minimal diagnostic decision tree (no guard bypass)
+Apply only to an isolated copy of the v0.0.9 tree. Keep all executable-memory guards armed.
+
+Log the loaded image identity
+mono_image_get_name(), mono_image_get_filename(), assembly name.
+Expected: Probe.dll / Probe.
+Decode TypeDef rows directly
+mono_image_get_table_rows(image, MONO_TABLE_TYPEDEF).
+Decode namespace/name/flags for each row via mono_image_get_table_info() + mono_metadata_decode_row() + mono_metadata_string_heap().
+Expected: row 2 token 0x020000002, RimDroidNX2, Probe.
+Call the checked API
+mono_class_from_name_checked(image, "RimDroidNX2", "Probe", &error).
+Log mono_error_ok(), mono_error_get_error_code(), mono_error_get_message().
+Try direct token lookup
+Use the token discovered in step 2 (expected 0x020000002) with mono_class_get(image, token).
+Verify mono_class_get_namespace() and mono_class_get_name() still equal RimDroidNX2 / Probe.
+Interpret
+Result	Meaning	Action
+Step 2 shows no RimDroidNX2.Probe	Wrong/stale DLL or package mismatch	Stop; fix build/package identity. Do not continue to invoke.
+Step 3 has MonoError set	Metadata/class-load failure	Fix dependency/profile/version issue. Do not bypass.
+Step 3 fails, step 4 succeeds	AOT name-cache short-circuit is confirmed	Genuine invocation can proceed via the real token-resolved MonoClass for diagnosis; fix AOT table/module association before any production port.
+Step 3 and step 4 both fail	Deeper metadata/class setup failure	Stop; gather upstream Mono logs.
+Step 3 succeeds	Original public-API failure is transient/instrumentation-dependent	Re-run from a fresh process; keep diagnostics.
+Direct token lookup is not a safety-guard bypass and is not a fixture. It resolves a real MonoClass from real metadata and can still lead to a genuine mono_runtime_invoke() of the real method.
+
+8. Additional checks before invoking
+Once a MonoClass is obtained:
+
+MonoMethod *m = mono_class_get_method_from_name(klass, "Answer", 0).
+Log mono_method_get_token(m), flags/iflags, and signature.
+Require param_count == 0, non-instance, return type MONO_TYPE_I4.
+Invoke with mono_runtime_invoke(m, NULL, NULL, &exc).
+Check exc before using the result.
+Unbox with mono_object_unbox(value) and compare *(int *)unboxed == 42.
+See TASK_15_RECOMMENDED_PATCHES.md for exact source snippets.
+
+9. Security and research constraints
+Do not patch mono_aot_get_class_from_name() to “return FALSE on miss” in production code as a workaround; that changes runtime behavior and hides the root cause. Diagnose with the checked API and direct token lookup instead.
+Do not lift fail-closed executable-memory guards.
+Do not enable dynamic JIT/tiering/debugger paths to force execution.
+Do not modify original RimWorld or Unity files, and do not redistribute game binaries.
+Do not claim managed execution from host execution, CI linking, static AOT registration, or a native hardcoded 42.

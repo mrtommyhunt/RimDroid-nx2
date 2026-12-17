@@ -6,6 +6,8 @@ sdk="$root/.mono-sdk"
 # Full native runtime source build attempt. Prebuilt SDK ICU is only a dependency.
 # No old allocator object is used by the rebuilt archive.
 cp "$root/allocator.c" "$runtime/src/mono/mono/utils/mono-codeman-libnx.c"
+cp "$root/aot-evidence/rd_probe_identity.h" "$runtime/src/mono/mono/metadata/"
+cat "$root/probe_runtime.inc" >> "$runtime/src/mono/mono/metadata/class.c"
 python3 - "$runtime" <<'PY'
 import pathlib,sys
 p=pathlib.Path(sys.argv[1])/"src/mono/mono"
@@ -122,6 +124,7 @@ t=t.replace(anchor,anchor+'\n#if HOST_LIBNX\n\trd_nx_stage ("AOT trampoline look
 f.write_text(t)
 
 PY
+python3 "$root/trace_aot.py" "$runtime/src/mono/mono/mini/aot-runtime.c"
 export ROOTFS_DIR="$DEVKITPRO"
 export ICU_NX_INSTALL_DIR="$sdk/icu/libnx"
 export CFLAGS="-I$DEVKITPRO/portlibs/switch2/include -I$DEVKITPRO/libounce/include"

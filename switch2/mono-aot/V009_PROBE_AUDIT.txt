@@ -1,0 +1,11 @@
+Probe SHA256 9b3ec6ac9db384eddb41c3cad6a4be8393e5175200cecd09796c05da11962de4 size 4096 MVID 6b9b950a-b1a1-4777-874f-9a397a17d9cd
+Tables {0: 1, 1: 13, 2: 2, 6: 1, 10: 11, 12: 11, 32: 1, 35: 1}
+TypeDef 0x02000001 .<Module> flags=0x0 extends=0 methodList=1
+TypeDef 0x02000002 RimDroidNX2.Probe flags=0x100181 extends=53 methodList=1
+MethodDef 0x06000001 Answer flags=0x96 impl=0 signature=000008
+IL tiny method ldci4.s 42; ret verified
+Assembly Probe (1, 0, 0, 0)
+AssemblyRef System.Runtime (9, 0, 0, 0)
+AOT class_name_table buckets 11 entries [(1, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+AOT TypeDef rows present [1] Probe cache entry present False
+AOT assembly_guid 6B9B950A-B1A1-4777-874F-9A397A17D9CD
