@@ -64,7 +64,7 @@ jobs:
             cp -r /tmp/sdk-source/artifacts/net10-coreclr/example /work/coreclr-v007-output/example
             cp /tmp/sdk-source/artifacts/sources/net10-coreclr/LICENSE.TXT /work/coreclr-v007-output/
             cp /work/switch2/waylith-v007/README.md /work/coreclr-v007-output/
-            aarch64-none-elf-nm -C --defined-only /work/coreclr-v007-output/example/coreclr-host-probe.elf > /tmp/coreclr-v007-symbols
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm" -C --defined-only /work/coreclr-v007-output/example/coreclr-host-probe.elf > /tmp/coreclr-v007-symbols
             grep -E " [Tt] coreclr_initialize$" /tmp/coreclr-v007-symbols
             grep -E " [Tt] WaylithPalSmoke$" /tmp/coreclr-v007-symbols
             grep -E " [Tt] WaylithThreadSmoke$" /tmp/coreclr-v007-symbols
