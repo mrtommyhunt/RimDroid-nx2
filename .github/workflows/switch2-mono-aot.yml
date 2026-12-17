@@ -1,0 +1,95 @@
+name: Switch 2 Mono AOT trampoline integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/mono-v0.0.8]
+    paths: ['switch2/mono-aot/**', '.github/workflows/switch2-mono-aot.yml']
+jobs:
+  source-runtime-nro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/dotnet_runtime
+          ref: 289cdaa5d288809891e3e2fbac82cd6e0cdcfcd7
+          path: switch2/mono-aot/.runtime
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Compile and execute original managed method on host only
+        run: |
+          dotnet run --project switch2/mono-aot/host/Host.csproj -c Release
+      - uses: actions/checkout@v4
+        with:
+          repository: exelix11/mono-nx
+          ref: fec057748af9121d5cf363e772e817908d57c191
+          path: switch2/mono-aot/.mono-nx
+          persist-credentials: false
+      - name: Verify dependency SDK
+        run: |
+          curl -fL --retry 3 https://github.com/exelix11/mono-nx/releases/download/rel-3/mono-nx-sdk-linux-x64.zip -o /tmp/mono-sdk.zip
+          echo '3248d136503e50af337b0ba373771d471fb48a85bf777b5010e570f47de2c098  /tmp/mono-sdk.zip' | sha256sum -c -
+          unzip -q /tmp/mono-sdk.zip -d switch2/mono-aot/.mono-sdk
+      - uses: actions/checkout@v4
+        with:
+          repository: ouncebrew/ounce-devkit
+          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
+          path: .ounce-devkit-ci
+          persist-credentials: false
+      - name: Build SDK image
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          for attempt in 1 2 3; do
+            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Attempt full native runtime rebuild from source
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext file; bash switch2/mono-aot/source_rebuild.sh' 2>&1 | tee full-runtime-build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v008-full-runtime-source-build
+          path: switch2/mono-aot/full-runtime/
+          if-no-files-found: error
+      - name: Compile target AOT modules and audit ARM64 relocations
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v008-aot.log
+      - name: Link source-built runtime and components into NRO
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/build_nro.sh 2>&1 | tee mono-v008-link.log
+      - name: Package and check runtime dependencies
+        run: |
+          root=switch2/mono-aot
+          mkdir -p "$root/.notices"
+          cp "$root/.runtime/LICENSE.TXT" "$root/.notices/LICENSE-dotnet-runtime.txt"
+          cp "$root/.runtime/THIRD-PARTY-NOTICES.TXT" "$root/.notices/"
+          curl -fL --retry 3 https://raw.githubusercontent.com/unicode-org/icu/release-77-1/LICENSE -o "$root/.notices/LICENSE-icu.txt"
+          bash "$root/package.sh"
+          cp "$root/native-archive.sha256" "$root/final.symbols" "$root/artifact/"
+          (cd "$root/artifact" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v008-mono-aot
+          path: switch2/mono-aot/artifact/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rimdroid-nx2-v008-full-source-log
+          path: |
+            full-runtime-build.log
+            mono-v008-link.log
+            mono-v008-aot.log
+            switch2/mono-aot/aot-evidence/
+          if-no-files-found: ignore

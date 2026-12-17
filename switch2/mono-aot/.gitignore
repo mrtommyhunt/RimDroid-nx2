@@ -1,0 +1,13 @@
+.mono-sdk/
+.runtime/
+.mono-nx/
+.notices/
+artifact/
+full-runtime/
+managed/bin/
+managed/obj/
+aot-input/
+aot-output/
+aot-evidence/
+host/bin/
+host/obj/
