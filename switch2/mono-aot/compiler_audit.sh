@@ -8,6 +8,13 @@ export ICU_NX_INSTALL_DIR="$sdk/icu/libnx"
 export ROOTFS_DIR="$DEVKITPRO"
 mkdir -p "$root/compiler-evidence"
 python3 "$root/patch_compiler.py" "$runtime/src/mono/mono/mini/aot-compiler.c" fix
+# Pinned build expects this conventional path; Debian installs libclang under LLVM.
+if [ ! -f /usr/local/lib/libclang.so ]; then
+    clang_so="$(find -L /usr/lib/llvm-* -name libclang.so -type f -print -quit)"
+    test -n "$clang_so" && test -f "$clang_so"
+    ln -s "$clang_so" /usr/local/lib/libclang.so
+fi
+ls -l /usr/local/lib/libclang.so
 cd "$runtime"
 ./build.sh -s mono.aotcross /p:MonoGenerateOffsetsOSGroups=libnx
 export ROOTFS_DIR=
