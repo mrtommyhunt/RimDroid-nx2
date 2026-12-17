@@ -56,6 +56,11 @@ jobs:
         run: |
           set -o pipefail
           docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext; bash switch2/mono-cross-thread/source_rebuild.sh' 2>&1 | tee full-runtime-build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-v007-full-runtime-source-build
+          path: switch2/mono-cross-thread/full-runtime/
+          if-no-files-found: error
       - name: Link source-built runtime and components into NRO
         run: |
           set -o pipefail
@@ -74,11 +79,6 @@ jobs:
         with:
           name: rimdroid-nx2-v007-mono-cross-thread
           path: switch2/mono-cross-thread/artifact/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rimdroid-nx2-v007-full-runtime-source-build
-          path: switch2/mono-cross-thread/full-runtime/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

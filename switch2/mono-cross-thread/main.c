@@ -122,7 +122,8 @@ static bool cross_probe(void) {
     report("Pin publisher core %u: 0x%x\n",publisher,(unsigned)rc);
     if(R_FAILED(rc))return false;
     bool ok=false,created=false,started=false;
-    Thread t={0};JitAreaNode *a=NULL;Cross x={.stage=ATOMIC_VAR_INIT(0),.core=target,.before=-99,.acquire_rc=-99,.release_rc=-99,.result=-99};
+    Thread t={0};JitAreaNode *a=NULL;Cross x={.core=target,.before=-99,.acquire_rc=-99,.release_rc=-99,.result=-99};
+    atomic_init(&x.stage,0);
     s32 pinned=-1;u64 pinmask=0;
     if(R_FAILED(svcGetThreadCoreMask(&pinned,&pinmask,self))||pinmask!=(1ULL<<publisher)||svcGetCurrentProcessorNumber()!=publisher)goto done;
     a=nx_jit_new(4096);
