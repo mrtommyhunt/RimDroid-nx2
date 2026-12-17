@@ -1,0 +1,30 @@
+----- Boot: Waylith v0.0.5 timestamp=1797539790 -----
+Waylith v0.0.5; target 1.7.5028 rev893; CoreCLR PAL image diagnostic
+A: run once; +: exit. No managed/game execution.
+Upstream PAL prerequisites (hint presence only): process=1 73=0 74=0 75=0 77=0 78=0
+NativeMap prerequisite: BLOCKED
+NativeAcquireWritableView prerequisite: BLOCKED
+No upstream direct process mapping syscall attempted.
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Mapping three owned pages RX/R/RW with kaihenMapJitImage.
+kaihenMapJitImage: 0x0
+RX query rc=0x0 type=0x8 perm=0x5 attr=0x0
+R query rc=0x0 type=0x8 perm=0x1 attr=0x0
+RW query rc=0x0 type=0x9 perm=0x3 attr=0x0
+Image RO marker: PASS; RX bytes: PASS
+Calling original immutable NATIVE test function.
+Native image function: 42 expected 42
+Native image function after RW DATA update: 43 expected 43
+Unmapping entire owned image; no reader remains.
+kaihenUnmapJitImage: 0x0
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Backing query rc=0x0 type=0x5 perm=0x3 attr=0x0
+Restored heap data: 43 expected 43
+Owned image mapping lifecycle: PASS
+Native platform diagnostic: PASS
+CORECLR BLOCKED: dynamic publication, reader/patch lifetime and PAL integration not audited.
+No managed code executed. Press + to exit.
+Diagnostics exit requested
