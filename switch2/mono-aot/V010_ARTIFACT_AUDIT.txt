@@ -1,0 +1,40 @@
+Actual v010 CI package + AOT object evidence
+e8568acdffd61a1c040d6f7be47fc281eb09d54610b40f845167385dd674c0d4  v010-final.zip
+82496bb0c44df122aba3e159bb851f2cf51f02ff8e7907815d8be9b978e51960  v011/actual-aot.zip
+Package checksum total: 211
+Name-table regression: PASS
+Probe.dll: MVID=d0513d1b-d970-432d-bf90-33e45153018e original rows=1 complete top-level=2 nested excluded=0 missing=1 buckets=11 bytes=46 old SHA256=47b2666c526a80971e0fa23fce4215c1ddad947ce7f622f0d28e41bfe2ad9f08 new SHA256=975156ce91b650c5a9f2702ec667c4b0fb6e48e2f60a4352876beac81594e53f
+Name-table regression: PASS
+System.Runtime.dll: MVID=9cf9a4d7-68ef-4f54-aa54-9d0995f0d267 original rows=1 complete top-level=1 nested excluded=0 missing=0 buckets=11 bytes=46 old SHA256=001a32963a74031a46446c32c961ce2aaa38301c32ed713c44c697927b8b57e3 new SHA256=bcfb81912cecb9d92c63895ec64202e2cade1513540bbd0e74d4b9a85d0ca3eb
+Name-table regression: PASS
+System.Private.CoreLib.dll: MVID=2f80d797-2850-4a62-86a8-8b6a291749cb original rows=2550 complete top-level=1718 nested excluded=832 missing=0 buckets=4177 bytes=17990 old SHA256=9346058d7dbf24ad535a8116957c517a240c845cb1d06ba318f5c07bf603c5cc new SHA256=9dfa413d8b4c7474c903f4c10f510adb0031db4ecdef053374ccc3844f0d0099
+Probe SHA256 d82296f33a7ced4cf50f58f317aff372086702974646e226b74cae90482f0d52 size 4096 MVID d0513d1b-d970-432d-bf90-33e45153018e
+Tables {0: 1, 1: 13, 2: 2, 6: 1, 10: 11, 12: 11, 32: 1, 35: 1}
+TypeDef 0x02000001 .<Module> flags=0x0 extends=0 methodList=1
+TypeDef 0x02000002 RimDroidNX2.Probe flags=0x100181 extends=53 methodList=1
+MethodDef 0x06000001 Answer flags=0x96 impl=0 signature=000008
+IL tiny method ldci4.s 42; ret verified
+Assembly Probe (1, 0, 0, 0)
+AssemblyRef System.Runtime (9, 0, 0, 0)
+AOT class_name_table buckets 11 entries [(1, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+AOT TypeDef rows present [1] Probe cache entry present False
+AOT assembly_guid D0513D1B-D970-432D-BF90-33E45153018E
+Probe SHA256 d82296f33a7ced4cf50f58f317aff372086702974646e226b74cae90482f0d52 size 4096 MVID d0513d1b-d970-432d-bf90-33e45153018e
+Tables {0: 1, 1: 13, 2: 2, 6: 1, 10: 11, 12: 11, 32: 1, 35: 1}
+TypeDef 0x02000001 .<Module> flags=0x0 extends=0 methodList=1
+TypeDef 0x02000002 RimDroidNX2.Probe flags=0x100181 extends=53 methodList=1
+MethodDef 0x06000001 Answer flags=0x96 impl=0 signature=000008
+IL tiny method ldci4.s 42; ret verified
+Assembly Probe (1, 0, 0, 0)
+AssemblyRef System.Runtime (9, 0, 0, 0)
+AOT class_name_table buckets 11 entries [(1, 0), (0, 0), (0, 0), (0, 0), (0, 0), (2, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)]
+AOT TypeDef rows present [1, 2] Probe cache entry present True
+AOT assembly_guid D0513D1B-D970-432D-BF90-33E45153018E
+
+Final conservative repair (only incomplete tables changed):
+Name-table regression: PASS
+Probe.dll: MVID=d0513d1b-d970-432d-bf90-33e45153018e original rows=1 complete top-level=2 nested excluded=0 missing=1 buckets=11 bytes=46 old SHA256=47b2666c526a80971e0fa23fce4215c1ddad947ce7f622f0d28e41bfe2ad9f08 new SHA256=975156ce91b650c5a9f2702ec667c4b0fb6e48e2f60a4352876beac81594e53f
+Name-table regression: PASS
+System.Runtime.dll: MVID=9cf9a4d7-68ef-4f54-aa54-9d0995f0d267 original reachable rows=1 complete top-level=1 nested metadata=0; original object retained SHA256=001a32963a74031a46446c32c961ce2aaa38301c32ed713c44c697927b8b57e3
+Name-table regression: PASS
+System.Private.CoreLib.dll: MVID=2f80d797-2850-4a62-86a8-8b6a291749cb original reachable rows=2550 complete top-level=1718 nested metadata=832; original object retained SHA256=9346058d7dbf24ad535a8116957c517a240c845cb1d06ba318f5c07bf603c5cc

@@ -6,7 +6,7 @@ sdk="$root/.mono-sdk"
 # Full native runtime source build attempt. Prebuilt SDK ICU is only a dependency.
 # No old allocator object is used by the rebuilt archive.
 cp "$root/allocator.c" "$runtime/src/mono/mono/utils/mono-codeman-libnx.c"
-cp "$root/aot-evidence/rd_probe_identity.h" "$runtime/src/mono/mono/metadata/"
+cp "$root/aot-evidence/rd_probe_identity.h" "$root/aot-evidence/rd_stress_identity.h" "$runtime/src/mono/mono/metadata/"
 cat "$root/probe_runtime.inc" >> "$runtime/src/mono/mono/metadata/class.c"
 python3 - "$runtime" <<'PY'
 import pathlib,sys

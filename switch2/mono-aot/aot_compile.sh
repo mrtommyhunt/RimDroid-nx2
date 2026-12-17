@@ -15,7 +15,7 @@ ldd "$compiler" | tee "$root/aot-evidence/compiler-ldd.txt"
 ! grep -q 'not found' "$root/aot-evidence/compiler-ldd.txt"
 "$compiler" --version | tee "$root/aot-evidence/compiler-version.txt"
 sha256sum "$compiler" > "$root/aot-evidence/compiler-sha256.txt"
-cp "$core/System.Private.CoreLib.dll" "$framework/System.Runtime.dll" "$root/managed/bin/Release/net9.0/Probe.dll" "$root/aot-input/"
+cp "$core/System.Private.CoreLib.dll" "$framework/System.Runtime.dll" "$root/managed/bin/Release/net9.0/Probe.dll" "$root/stress/bin/Release/net9.0/Stress.dll" "$root/aot-input/"
 (cd "$root/aot-input" && sha256sum *.dll > "$root/aot-evidence/managed-inputs.sha256")
 # This is Mono's interpreter AOT flag, not Linux full-AOT or NativeAOT.
 # Pinned source accepts interp-only AOT images in MONO_AOT_MODE_INTERP.
@@ -23,10 +23,15 @@ cp "$core/System.Private.CoreLib.dll" "$framework/System.Runtime.dll" "$root/man
 cd "$root/aot-input"
 export MONO_PATH="$root/aot-input:$core:$framework"
 : > "$root/aot-evidence/registration.h"
-for dll in System.Private.CoreLib.dll System.Runtime.dll Probe.dll; do
+for dll in System.Private.CoreLib.dll System.Runtime.dll Probe.dll Stress.dll; do
     object="$root/aot-output/$dll.o"
     "$compiler" --path="$MONO_PATH" --aot=interp,static,tool-prefix=aarch64-none-elf-,outfile="$object" "$dll" 2>&1 | tee "$root/aot-evidence/$dll.aot.log"
     test -s "$object"
+    if [ "$dll" = Stress.dll ]; then
+        python3 "$root/name_table.py" "$dll" "$object" "$root/aot-evidence/rd_stress_identity.h" | tee "$root/aot-evidence/$dll.name-table.txt"
+    else
+        python3 "$root/name_table.py" "$dll" "$object" | tee "$root/aot-evidence/$dll.name-table.txt"
+    fi
     aarch64-none-elf-readelf -hW "$object" > "$root/aot-evidence/$dll.elf-header.txt"
     grep -E 'Machine:.*AArch64' "$root/aot-evidence/$dll.elf-header.txt"
     grep -E 'Type:.*REL' "$root/aot-evidence/$dll.elf-header.txt"

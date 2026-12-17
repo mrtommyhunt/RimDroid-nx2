@@ -21,6 +21,10 @@ extern unsigned rd_nx_staging_abi(void);
 extern int rd_nx_managed_ready(void);
 extern int rd_nx_static_only(void);
 extern MonoMethod *rd_nx_probe_method(MonoImage*);
+extern MonoMethod *rd_nx_stress_method(MonoImage*,const char*);
+int rd_nx_probe_native_add(int a,int b){return a+b;}
+static const char *tests[]={"Answer","Allocation","Collect","Exceptions","Generics","Reflection","Interop","Threading"};
+static unsigned selected=0;
 static int fd=-1;
 static pthread_mutex_t log_lock=PTHREAD_MUTEX_INITIALIZER;
 static bool init_started=false;
@@ -61,10 +65,25 @@ static bool wait_for_user(void) {
         consoleUpdate(NULL);
     } return false;
 }
+static bool select_test(void) {
+    PadState pad; padConfigureInput(1,HidNpadStyleSet_NpadStandard); padInitializeDefault(&pad);
+    report("Selected: %s (Left/Right select, A run, + exit)\n",tests[selected]);
+    while(appletMainLoop()){
+        padUpdate(&pad); u64 keys=padGetButtonsDown(&pad);
+        if(keys&HidNpadButton_Plus)return false;
+        if(keys&HidNpadButton_A)return true;
+        if(keys&(HidNpadButton_Left|HidNpadButton_Right)){
+            selected=(selected+((keys&HidNpadButton_Right)?1:7))%8;
+            report("Selected: %s\n",tests[selected]);
+        }
+        consoleUpdate(NULL);
+    }
+    return false;
+}
 static void open_log(void) {
     char path[96];
     for(unsigned i=0;i<100;i++) {
-        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v010-%02u.txt",i);
+        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v011-%02u.txt",i);
         fd=open(path,O_CREAT|O_EXCL|O_WRONLY,0600);
         if(fd>=0){report("Log: %s\n",path);return;}
         if(errno!=EEXIST)break;
@@ -101,20 +120,21 @@ static void register_aot_modules(void) {
 
 int main(void) {
     console_ensure_init(); open_log();
-    report("RimDroid-NX2 v0.0.10 checked managed class resolution experiment\n");
-    report("Source-rebuilt Mono .NET 9; NOT Unity Mono.\nA: attempt guarded runtime initialization once; +: exit\n");
+    report("RimDroid-NX2 v0.0.11 static AOT managed compatibility experiment\n");
+    report("Source-rebuilt Mono .NET 9; NOT Unity Mono.\nLeft/Right: select test; A: run once; +: exit\n");
     report("Full source allocator marker: %u\n",rd_nx_staging_abi());
     char *build=mono_get_runtime_build_info();report("Runtime: %s\n",build?build:"unknown");if(build)mono_free(build);
-    if(fd<0||rd_nx_staging_abi()!=10||!wait_for_user())goto done;
+    if(fd<0||rd_nx_staging_abi()!=11||!select_test())goto done;
     if(!gate()){
         report("MONO BLOCKED: unexpected JIT backend.\nNo managed code executed.\n");
         goto finish;
     }
-    bool files=required("sdmc:/rimdroid-nx2-v010/config.ini");
-    files=required("sdmc:/rimdroid-nx2-v010/Probe.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v010/lib_net9.0/System.Private.CoreLib.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v010/framework_net9.0/System.Runtime.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v010/etc/icudt77l.dat")&&files;
+    bool files=required("sdmc:/rimdroid-nx2-v011/config.ini");
+    files=required("sdmc:/rimdroid-nx2-v011/Probe.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v011/Stress.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v011/lib_net9.0/System.Private.CoreLib.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v011/framework_net9.0/System.Runtime.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v011/etc/icudt77l.dat")&&files;
     if(!files){report("MONO BLOCKED: runtime dependencies missing.\nNo managed code executed.\n");goto finish;}
     report("Stage: dependency presence check PASS (not assembly load).\n");
     if(fd<0)goto finish;
@@ -130,7 +150,7 @@ int main(void) {
     report("Static-only guard armed: no dynamic executable allocation, publication or mutation allowed.\n");
     if(fd<0)goto finish;
     init_started=true;
-    if(chdir("sdmc:/rimdroid-nx2-v010")!=0){
+    if(chdir("sdmc:/rimdroid-nx2-v011")!=0){
         report("Working directory FAIL errno=%d\n",errno);goto finish;
     }
     report("Stage: working directory set; initializing upstream runtime support.\n");
@@ -141,34 +161,36 @@ int main(void) {
     application_configure_mono();
     report("Mono loader configuration returned.\n");
     report("Starting real mono_jit_init (AOT+interpreter).\n");
-    MonoDomain *domain=mono_jit_init("rimdroid-v010");
+    MonoDomain *domain=mono_jit_init("rimdroid-v011");
     if(!domain){report("Mono initialization FAIL\n");goto finish;}
     report("Mono initialization PASS\n");
     char *version=mono_get_runtime_build_info();
     report("Runtime: %s\n",version?version:"(unknown)");
     if(version)mono_free(version);
-    report("Stage: opening original Probe.dll.\n");
-    MonoAssembly *assembly=mono_domain_assembly_open(domain,"Probe.dll");
+    report("Stage: opening %s for %s.\n",selected?"Stress.dll":"Probe.dll",tests[selected]);
+    MonoAssembly *assembly=mono_domain_assembly_open(domain,selected?"Stress.dll":"Probe.dll");
     if(!assembly){report("Assembly load FAIL\n");goto cleanup;}
     MonoImage *image=mono_assembly_get_image(assembly);
-    MonoMethod *m=rd_nx_probe_method(image);
+    MonoMethod *m=selected?rd_nx_stress_method(image,tests[selected]):rd_nx_probe_method(image);
     if(!m){report("Probe resolution FAIL; no managed invocation.\n");goto cleanup;}
     MonoObject *exc=NULL;
-    report("Invoking managed Answer via mono_runtime_invoke\n");
+    report("Invoking managed %s via mono_runtime_invoke\n",tests[selected]);
     MonoObject *value=mono_runtime_invoke(m,NULL,NULL,&exc);
     if(exc){
         MonoClass *ec=mono_object_get_class(exc);
         report("Managed exception: %s.%s\n",ec?mono_class_get_namespace(ec):"?",ec?mono_class_get_name(ec):"?");
+        if(selected==7){report("Thread state uncertain; stopping without cleanup.\n");abort();}
         goto cleanup;
     }
     if(!value || mono_object_get_class(value)!=mono_get_int32_class()){
-        report("Managed return FAIL: not boxed System.Int32\n");goto cleanup;
+        report("Managed return FAIL: not boxed System.Int32\n");if(selected==7)abort();goto cleanup;
     }
     void *unboxed=mono_object_unbox(value);
-    if(!unboxed){report("Managed unbox FAIL\n");goto cleanup;}
+    if(!unboxed){report("Managed unbox FAIL\n");if(selected==7)abort();goto cleanup;}
     int32_t actual=0;
     memcpy(&actual,unboxed,sizeof(actual));
-    report("Managed Answer: %s (%d, expected 42)\n",actual==42?"PASS":"FAIL",(int)actual);
+    report("Managed %s: %s (%d, expected 42)\n",tests[selected],actual==42?"PASS":"FAIL",(int)actual);
+    if(selected==7 && actual!=42){report("Thread result uncertain; stopping without cleanup.\n");abort();}
     if(actual==42)report("GENUINE MANAGED INVOCATION PASS\n");
 cleanup:
     report("Calling mono_jit_cleanup\n"); mono_jit_cleanup(domain);

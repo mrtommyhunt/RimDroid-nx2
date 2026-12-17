@@ -1,0 +1,9 @@
+# Task 16 independent evidence and corrections
+The six supplied files in task16/ are archived verbatim as research-only. Do not conflate them with verified CI or hardware.
+
+* Actual v010 run 50084516691 attempt 2 at 4761869373e1bea8a74da4e51adc3e68975e9d8f passed. Artifact 17132045280 ZIP SHA256 e8568acdffd61a1c040d6f7be47fc281eb09d54610b40f845167385dd674c0d4; 211 checksums verified. Actual AOT artifact 17129638724 ZIP SHA256 82496bb0c44df122aba3e159bb851f2cf51f02ff8e7907815d8be9b978e51960; object hashes verified. See V010_ARTIFACT_AUDIT.txt.
+* Probe MVID in actual v010 is d0513d1b-d970-432d-bf90-33e45153018e, not the older v009 MVID. TypeDef 0x02000002 and MethodDef 0x06000001 (not a TypeDef token interpreted as a method). The table stores 16-bit row indices, NOT 32-bit full tokens.
+* Pinned modern Mono class lookup resolves nested names using '/' in the checked path; do not assume '+' from reflection spelling. New metadata-generated caches cover every top-level TypeDef, with nested lookup via enclosing class. Complete original caches are retained including their existing nested entries.
+* Exact original compiler MonoError was not in v010 artifacts. Source shows it is cleaned up and skipped. The separately instrumented source compiler logs original error before cleanup and produces a metadata table; results depend on actual CI. Hardware uses audited metadata repair of pinned SDK compiler objects, not an assertion that the SDK compiler itself was rebuilt.
+* UNITY_ARM64_IMPORT_MATRIX.csv is a static compatibility inventory, not verified imports from an actual Unity ARM64 player. RIMWORLD_MANAGED_COMPATIBILITY.csv is static analysis, not runtime or AOT results.
+* Unity fork c11bc9adba5d9dcad976d64b295bca8424fa41cd and il2mono ABI remain separate migration milestones. Modern .NET 9 Mono success is not Unity ABI or game compatibility. Target RimWorld 1.6.4633 rev1270 / Unity 2022.3.35f1. No proprietary artifacts are included.

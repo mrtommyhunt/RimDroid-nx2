@@ -77,5 +77,6 @@ print('AOT TypeDef rows present',tokens,'Probe cache entry present',2 in tokens)
 idx,off,_=syms['assembly_guid'];aot_mvid=cstr(sec(idx),off)
 print('AOT assembly_guid',aot_mvid); assert aot_mvid.lower()==mvid.lower()
 
+assert 2 in tokens, 'Probe missing after metadata repair'
 if len(sys.argv)>3:
     pathlib.Path(sys.argv[3]).write_text('#define RD_PROBE_MVID "'+mvid+'"\n')
