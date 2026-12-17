@@ -1,0 +1,19 @@
+interp_to_native_trampoline 0x11690 text symbol
+native_to_interp_trampoline 0x11780 text symbol
+restore_context 0xc1a0 text symbol
+call_filter 0xc280 text symbol
+throw_exception 0xc370 text symbol
+rethrow_exception 0xc420 text symbol
+generic_trampoline_jit 0xb6b0 text symbol
+gsharedvt_trampoline 0xc820 text symbol
+specific_trampolines 114688 bytes 
+static_rgctx_trampolines 114688 bytes 
+imt_trampolines 28672 bytes 
+gsharedvt_arg_trampolines 0 bytes (empty; not proof of coverage)
+ftnptr_arg_trampolines 0 bytes (empty; not proof of coverage)
+unbox_arbitrary_trampolines 0 bytes (empty; not proof of coverage)
+Probe.dll.relocations.txt {'R_AARCH64_ABS64': 28}
+System.Private.CoreLib.dll.relocations.txt {'R_AARCH64_ADR_PREL_PG_HI21': 17960, 'R_AARCH64_ADD_ABS_LO12_NC': 17960, 'R_AARCH64_ABS64': 1983, 'R_AARCH64_ABS32': 1, 'R_AARCH64_CALL26': 207}
+System.Runtime.dll.relocations.txt {'R_AARCH64_ABS64': 28}
+Final RELR destinations in non-executable writable segment: 14190
+Static evidence only; runtime module load, GOT semantics and invocation remain device tests.

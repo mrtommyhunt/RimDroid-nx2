@@ -9,6 +9,7 @@
 
 #include <sys/stat.h>
 #include <stdatomic.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 #include "mono-codeman-libnx.h"
@@ -18,19 +19,35 @@ extern int rd_nx_jit_reader_release(void*);
 extern int rd_nx_jit_try_free(JitAreaNode*);
 extern unsigned rd_nx_staging_abi(void);
 extern int rd_nx_managed_ready(void);
+extern int rd_nx_static_only(void);
 static int fd=-1;
+static pthread_mutex_t log_lock=PTHREAD_MUTEX_INITIALIZER;
+static bool init_started=false;
+// Called by the runtime, including background threads. No console access here.
+static bool durable(const char *line) {
+    pthread_mutex_lock(&log_lock);
+    bool ok=fd>=0;
+    size_t len=strlen(line),off=0;
+    while(ok && off<len) {
+        ssize_t r=write(fd,line+off,len-off);
+        if(r<=0)ok=false; else off+=(size_t)r;
+    }
+    if(ok && (len==0 || line[len-1]!='\n'))ok=write(fd,"\n",1)==1;
+    if(ok)ok=fsync(fd)==0 && R_SUCCEEDED(fsdevCommitDevice("sdmc"));
+    pthread_mutex_unlock(&log_lock);
+    return ok;
+}
+void rd_nx_stage(const char *line) {
+    if(!durable(line))abort();
+}
 static void report(const char *fmt, ...) {
     char line[512]; va_list ap; va_start(ap,fmt);
     int n=vsnprintf(line,sizeof(line),fmt,ap); va_end(ap);
     if(n<0)return;
     printf("%s",line); consoleUpdate(NULL);
-    if(fd>=0) {
-        size_t len=strnlen(line,sizeof(line)); size_t off=0;
-        while(off<len) {
-            ssize_t r=write(fd,line+off,len-off);
-            if(r<=0){close(fd);fd=-1;break;} off+=(size_t)r;
-        }
-        if(fd>=0 && (fsync(fd)!=0 || R_FAILED(fsdevCommitDevice("sdmc")))) { close(fd);fd=-1; }
+    if(fd>=0 && !durable(line)) {
+        if(init_started)abort();
+        close(fd);fd=-1;
     }
 }
 static bool wait_for_user(void) {
@@ -46,7 +63,7 @@ static bool wait_for_user(void) {
 static void open_log(void) {
     char path[96];
     for(unsigned i=0;i<100;i++) {
-        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v008-%02u.txt",i);
+        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-v009-%02u.txt",i);
         fd=open(path,O_CREAT|O_EXCL|O_WRONLY,0600);
         if(fd>=0){report("Log: %s\n",path);return;}
         if(errno!=EEXIST)break;
@@ -83,20 +100,20 @@ static void register_aot_modules(void) {
 
 int main(void) {
     console_ensure_init(); open_log();
-    report("RimDroid-NX2 v0.0.8 AOT trampoline registration diagnostic\n");
-    report("Source-rebuilt Mono .NET 9; NOT Unity Mono.\nA: verify dependencies and register static AOT modules; +: exit\n");
+    report("RimDroid-NX2 v0.0.9 static AOT interpreter initialization experiment\n");
+    report("Source-rebuilt Mono .NET 9; NOT Unity Mono.\nA: attempt guarded runtime initialization once; +: exit\n");
     report("Full source allocator marker: %u\n",rd_nx_staging_abi());
     char *build=mono_get_runtime_build_info();report("Runtime: %s\n",build?build:"unknown");if(build)mono_free(build);
-    if(fd<0||rd_nx_staging_abi()!=8||!wait_for_user())goto done;
+    if(fd<0||rd_nx_staging_abi()!=9||!wait_for_user())goto done;
     if(!gate()){
         report("MONO BLOCKED: unexpected JIT backend.\nNo managed code executed.\n");
         goto finish;
     }
-    bool files=required("sdmc:/rimdroid-nx2-v008/config.ini");
-    files=required("sdmc:/rimdroid-nx2-v008/Probe.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v008/lib_net9.0/System.Private.CoreLib.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v008/framework_net9.0/System.Runtime.dll")&&files;
-    files=required("sdmc:/rimdroid-nx2-v008/etc/icudt77l.dat")&&files;
+    bool files=required("sdmc:/rimdroid-nx2-v009/config.ini");
+    files=required("sdmc:/rimdroid-nx2-v009/Probe.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v009/lib_net9.0/System.Private.CoreLib.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v009/framework_net9.0/System.Runtime.dll")&&files;
+    files=required("sdmc:/rimdroid-nx2-v009/etc/icudt77l.dat")&&files;
     if(!files){report("MONO BLOCKED: runtime dependencies missing.\nNo managed code executed.\n");goto finish;}
     report("Stage: dependency presence check PASS (not assembly load).\n");
     if(fd<0)goto finish;
@@ -105,22 +122,32 @@ int main(void) {
     register_aot_modules();
     report("Static AOT registration: PASS (not assembly load or execution).\n");
     if(fd<0 || !rd_nx_managed_ready()){
-        report("MONO BLOCKED: AOT module load/complete trampoline coverage and safe runtime init remain unverified.\nNo managed code executed.\n");
+        report("MONO BLOCKED: static-only policy or logging gate failed.\nNo managed code executed.\n");
         goto finish;
     }
-    report("Stage: initializing upstream runtime support.\n");
-    if(!application_initialize("sdmc:/rimdroid-nx2-v008/config.ini")){
+    if(!rd_nx_static_only())goto finish;
+    report("Static-only guard armed: no dynamic executable allocation, publication or mutation allowed.\n");
+    if(fd<0)goto finish;
+    init_started=true;
+    if(chdir("sdmc:/rimdroid-nx2-v009")!=0){
+        report("Working directory FAIL errno=%d\n",errno);goto finish;
+    }
+    report("Stage: working directory set; initializing upstream runtime support.\n");
+    if(!application_initialize("config.ini")){
         report("Runtime support initialization FAIL\n");goto finish;
     }
+    report("Runtime support initialization PASS; configuring Mono loader.\n");
     application_configure_mono();
+    report("Mono loader configuration returned.\n");
     report("Starting real mono_jit_init (AOT+interpreter).\n");
-    MonoDomain *domain=mono_jit_init("rimdroid-v008");
+    MonoDomain *domain=mono_jit_init("rimdroid-v009");
     if(!domain){report("Mono initialization FAIL\n");goto finish;}
     report("Mono initialization PASS\n");
     char *version=mono_get_runtime_build_info();
     report("Runtime: %s\n",version?version:"(unknown)");
     if(version)mono_free(version);
-    MonoAssembly *assembly=mono_domain_assembly_open(domain,"sdmc:/rimdroid-nx2-v008/Probe.dll");
+    report("Stage: opening original Probe.dll.\n");
+    MonoAssembly *assembly=mono_domain_assembly_open(domain,"Probe.dll");
     if(!assembly){report("Assembly load FAIL\n");goto cleanup;}
     MonoImage *image=mono_assembly_get_image(assembly);
     MonoClass *klass=image?mono_class_from_name(image,"RimDroidNX2","Probe"):NULL;
@@ -133,7 +160,9 @@ int main(void) {
         report("Invoking managed %s\n",methods[i]);
         MonoObject *value=m?mono_runtime_invoke(m,NULL,NULL,&exc):NULL;
         if(!value||exc){report("Managed %s FAIL (missing method/exception)\n",methods[i]);break;}
-        int actual=*(int*)mono_object_unbox(value);
+        void *unboxed=mono_object_unbox(value);
+        if(!unboxed){report("Managed unbox FAIL\n");break;}
+        int actual=*(int*)unboxed;
         report("Managed %s: %s (%d, expected 42)\n",methods[i],actual==42?"PASS":"FAIL",actual);
         if(actual!=42)break;
         report("GENUINE MANAGED INVOCATION PASS\n");
@@ -149,6 +178,9 @@ finish:
     while(wait_for_user()){}
 done:
     report("Diagnostics exit requested.\n");
-    if(fd>=0){close(fd);fsdevCommitDevice("sdmc");}
+    pthread_mutex_lock(&log_lock);
+    if(fd>=0){close(fd);fd=-1;fsdevCommitDevice("sdmc");}
+    pthread_mutex_unlock(&log_lock);
     console_dispose();return 0;
 }
+

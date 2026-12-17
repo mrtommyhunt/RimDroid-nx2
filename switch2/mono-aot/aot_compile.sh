@@ -53,3 +53,5 @@ for f in pathlib.Path(sys.argv[1]).glob("*.sections.txt"):
             raise SystemExit(f"Unsafe W+X section: {f}: {line}")
 PY
 (cd "$root/aot-output" && sha256sum *.o > "$root/aot-evidence/objects.sha256")
+
+python3 "$root/audit_aot.py" "$root/aot-evidence" | tee "$root/aot-evidence/trampoline-audit.txt"

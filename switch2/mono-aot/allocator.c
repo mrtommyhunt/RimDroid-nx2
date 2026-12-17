@@ -20,6 +20,13 @@ typedef struct Node {
     Handle owner_handle;
 } Node;
 static Node *head;
+// This experiment has no runtime switch or environment override.
+extern void rd_nx_stage(const char *);
+int rd_nx_static_only(void) { return 1; }
+__attribute__((noreturn)) void rd_nx_block(const char *reason) {
+    rd_nx_stage(reason);
+    abort();
+}
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static size_t reserved;
 static unsigned count;
@@ -28,7 +35,7 @@ static unsigned count;
 #define MAX_COUNT 128u
 
 // Provides a link-time marker proving this source object replaced the original.
-unsigned rd_nx_staging_abi(void) { return 8; }
+unsigned rd_nx_staging_abi(void) { return 9; }
 
 static Node *lookup(void *address, JIT_AREA_LOOKUP kind, ptrdiff_t *offset) {
     uintptr_t p=(uintptr_t)address;
@@ -48,6 +55,7 @@ static Node *lookup(void *address, JIT_AREA_LOOKUP kind, ptrdiff_t *offset) {
     return NULL;
 }
 JitAreaNode *nx_jit_new(size_t size) {
+    if(rd_nx_static_only()) rd_nx_block("BLOCKED: dynamic executable allocation nx_jit_new");
     if(!size||size>MAX_AREA)return NULL;
     size=(size+4095u)&~(size_t)4095u;
     pthread_mutex_lock(&lock);
@@ -90,6 +98,7 @@ JitAreaNode *nx_jit_find_area(void *address,JIT_AREA_LOOKUP kind,ptrdiff_t *offs
 // Caller must ensure readers cannot enter this range before publication and
 // synchronize/invalidate their own I-cache before cross-thread entry.
 int rd_nx_jit_publish_new(void *w,size_t bytes) {
+    if(rd_nx_static_only()) rd_nx_block("BLOCKED: dynamic executable publication");
     if(!w||!bytes||(bytes&3))return -1;
     pthread_mutex_lock(&lock);
     ptrdiff_t off=0;
@@ -160,15 +169,20 @@ void nx_jit_free(JitAreaNode *a) {
 // The old ABI gives no range or reader-synchronization information.
 // Abort rather than silently flash all staged bytes or permit live rewrites.
 void nx_jit_flush_cache(JitAreaNode *node) {
-    (void)node;fputs("RimDroid: unsized Mono JIT publication blocked\n",stderr);abort();
+    (void)node;rd_nx_block("BLOCKED: unsized Mono JIT publication");
 }
 void nx_jit_flush_cache_by_address(void *address) {
-    (void)address;fputs("RimDroid: unsized Mono JIT publication blocked\n",stderr);abort();
+    (void)address;rd_nx_block("BLOCKED: unsized Mono JIT publication");
 }
 void mono_nx_jit_force_dispose(void) {
     while(head)nx_jit_free(&head->abi);
 }
 
-// Intentionally not an environment flag or user override. A later reviewed
-// source change must establish reader synchronization and mapping lifetime.
-int rd_nx_managed_ready(void) { return 0; }
+// No dynamically generated mapping can be used in this build.
+int rd_nx_managed_ready(void) {
+    pthread_mutex_lock(&lock);
+    int ok=rd_nx_static_only() && !head && !count && !reserved;
+    pthread_mutex_unlock(&lock);
+    return ok;
+}
+
