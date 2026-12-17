@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <fcntl.h>
+#include <time.h>
 #include <unistd.h>
 
 static FILE *logfile;
@@ -15,7 +16,7 @@ static void note(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     if (logfile) { vfprintf(logfile, fmt, ap); fputc('\n', logfile);
-        fflush(logfile); fsync(fileno(logfile)); }
+        fflush(logfile); }
     va_end(ap);
 }
 static bool extension(const VkExtensionProperties *p, uint32_t count, const char *name) {
@@ -142,17 +143,16 @@ int main(void) {
     consoleInit(NULL);
     padConfigureInput(1,HidNpadStyleSet_NpadStandard);
     PadState pad; padInitializeDefault(&pad);
-    char path[96]="";
-    for (unsigned i=0;i<100;i++) {
-        snprintf(path,sizeof(path),"sdmc:/rimdroid-nx2-waylith-v001-%02u.txt",i);
-        int fd=open(path,O_WRONLY|O_CREAT|O_EXCL,0600);
-        if (fd>=0) {logfile=fdopen(fd,"w"); if (!logfile) close(fd);break;}
-    }
-    printf("RimDroid-NX2 Waylith v0.0.1\nNative Vulkan diagnostic only.\n");
+    const char *path="sdmc:/rimdroid-nx2-waylith.log";
+    int fd=open(path,O_WRONLY|O_CREAT|O_APPEND,0600);
+    if (fd>=0) { logfile=fdopen(fd,"a"); if (!logfile) close(fd); }
+    time_t now=time(NULL);
+    note("----- Boot: Waylith v0.0.2 timestamp=%lld -----",(long long)now);
+    printf("RimDroid-NX2 Waylith v0.0.2\nNative Vulkan diagnostic only.\n");
     printf("RimWorld target: 1.7.5028 rev893 Linux\n");
     printf("CoreCLR/game execution BLOCKED (not linked).\n");
     printf("A: run once; +: exit\nLog: %s\n",logfile?path:"UNAVAILABLE; probe blocked");
-    note("Waylith v0.0.1; target 1.7.5028 rev893; no game/managed code");
+    note("Waylith v0.0.2; target 1.7.5028 rev893; native probe only");
     bool ran=false;
     while (appletMainLoop()) {
         padUpdate(&pad); u64 down=padGetButtonsDown(&pad);
@@ -170,6 +170,7 @@ int main(void) {
         consoleUpdate(NULL);
     }
     note("Diagnostics exit requested");
+    if (logfile) fsync(fileno(logfile));
     if (logfile) fclose(logfile);
     consoleExit(NULL); return 0;
 }

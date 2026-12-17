@@ -1,0 +1,35 @@
+User-supplied hardware log (v0.0.1)
+Waylith v0.0.1; target 1.7.5028 rev893; no game/managed code
+Starting direct native Vulkan test; console closed for GPU ownership
+vkEnumerateInstanceVersion: 0 API 1.4.354
+Instance extensions: 0 count=11
+Surface KHR=1 NN_vi_surface=1 (presence only)
+vkCreateInstance: 0
+Physical devices: 0 count=1
+GPU: Switch 2 GPU (NVK model 0x808) vendor=0x10de device=0x0 API=1.4.0
+Features: textureCompressionBC=1 dynamicRendering=1 synchronization2=1 descriptorIndexing=1 timelineSemaphore=1 bufferDeviceAddress=1
+Format 139 optimal sampled=1 flags=0x1d401
+Format 145 optimal sampled=1 flags=0x1d401
+Format 146 optimal sampled=1 flags=0x1d401
+Device extensions: 0 count=137
+VK_KHR_swapchain=1 (presence only)
+Queue family 0 flags=0xf count=1
+Queue family 1 flags=0xc count=2
+vkCreateDevice: 0
+vkCreateBuffer: 0
+Buffer allocation bytes=4096 type=1
+vkAllocateMemory: 0
+vkBindBufferMemory: 0
+vkMapMemory: 0
+vkCreateCommandPool: 0
+vkAllocateCommandBuffers: 0
+vkBeginCommandBuffer: 0
+vkEndCommandBuffer: 0
+vkCreateFence: 0
+Submitting GPU fill (one 4 KiB buffer)
+vkQueueSubmit: 0
+vkWaitForFences (5 s): 0
+Vulkan GPU fill/readback: PASS mismatched words=0
+Vulkan cleanup returned; result=0
+Vulkan platform probe result=0; no window/presentation or engine execution tested
+Diagnostics exit requested

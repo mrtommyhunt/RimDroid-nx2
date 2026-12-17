@@ -38,14 +38,14 @@ include $(DEVKITPRO)/libounce/switch2_rules
 #   of a homebrew executable (.nro). This is intended to be used for sysmodules.
 #   NACP building is skipped as well.
 #---------------------------------------------------------------------------------
-TARGET		:=	rimdroid-nx2-waylith-v001
+TARGET		:=	rimdroid-nx2-waylith-v002
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include
 #ROMFS	:=	romfs
 NO_ICON := 1
-APP_TITLE := RimDroid NX2 Waylith v001
+APP_TITLE := RimDroid NX2 Waylith v002
 APP_AUTHOR := RimDroid-NX2 contributors
 APP_VERSION := 0.0.1
 

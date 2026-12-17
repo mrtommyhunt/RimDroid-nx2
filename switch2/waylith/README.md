@@ -1,10 +1,10 @@
-# RimDroid-NX2 Waylith v0.0.1
+# RimDroid-NX2 Waylith v0.0.2
 
 Target: user-owned Steam Linux RimWorld **1.7.5028 rev893** (confirmed by user).
 This is the first independent platform diagnostic, **not a bootable game/engine or linked CoreCLR runtime**.
 
 ## Hardware
-Use the new NRO only with the existing known-working kaiHEN/libounce setup and full application memory. Preserve v012 and its SD folders. Copy `rimdroid-nx2-waylith-v001.nro` to a new folder under `sdmc:/switch/`. Press A once. The console temporarily closes; the native Vulkan test logs GPU version, feature/format/extension presence and queue selection, creates one logical device and one 4 KiB host-coherent transfer buffer, submits a single fill, waits five seconds and compares all 1024 words. The fence timeout is a wait bound, not a guarantee that driver calls return. On unknown completion, no application cleanup of in-flight resources is attempted and the process exits. No surface or swapchain is created. Press + to exit after completion. Send `sdmc:/rimdroid-nx2-waylith-v001-NN.txt` (new log per launch, at most 100 slots) or the system error. No game files needed.
+Use the new NRO only with the existing known-working kaiHEN/libounce setup and full application memory. Preserve v012 and its SD folders. Copy `rimdroid-nx2-waylith-v002.nro` to a new folder under `sdmc:/switch/`. Press A once. The console temporarily closes; the native Vulkan test logs GPU version, feature/format/extension presence and queue selection, creates one logical device and one 4 KiB host-coherent transfer buffer, submits a single fill, waits five seconds and compares all 1024 words. The fence timeout is a wait bound, not a guarantee that driver calls return. On unknown completion, no application cleanup of in-flight resources is attempted and the process exits. No surface or swapchain is created. Press + to exit after completion. Send `sdmc:/rimdroid-nx2-waylith.log`. No game files needed.
 
 ## Local game metadata inventory
 Run from this branch with a .NET 10 SDK:
@@ -23,3 +23,9 @@ Only metadata is parsed; no game assembly is loaded or executed. Scope: DLLs up 
 4. Adapt Waylith windowing on 1.7.5028 using the public Android adapter as reference, Vulkan surface/present, input/audio/native dependency tests, shader compilation, and only then consider loading the user-owned game locally.
 
 No proprietary files are shipped. This branch contains original diagnostic code and the existing project Makefile template. See SOURCE_AUDIT.md.
+
+## Logging
+One append-only file at `sdmc:/rimdroid-nx2-waylith.log` across boots. Each boot adds a timestamp and version. Lines are flushed to the filesystem and synced on clean exit. Back it up and rename or delete it manually when it grows large. Existing v001 logs remain untouched.
+
+## v0.0.2 status
+The original .NET 10 workload in managed/ exercises arithmetic, allocation, GC, exceptions and a bounded thread join on the host in CI. It is not embedded in the NRO. The NRO still runs the native Vulkan diagnostic. CoreCLR integration and target runtime build remain pending. Logging uses one append-only file across versions from v002 onward.
