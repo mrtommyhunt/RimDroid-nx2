@@ -1,0 +1,46 @@
+name: Waylith CoreCLR source build
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-v0.0.4]
+permissions:
+  contents: read
+jobs:
+  source-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned Horizon CoreCLR source and host probe
+        run: |
+          set -o pipefail
+          docker build -f .github/sdk-v012/Dockerfile -t rd-coreclr-sdk .github/sdk-v012
+          docker run --rm -e SDK_COMMIT -v "$PWD:/work" -w /work rd-coreclr-sdk bash -c '
+            set -e
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential clang libclang-dev cmake ninja-build git curl python3 python3-venv cpio libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext pkg-config
+            python3 -m venv /tmp/host-env
+            . /tmp/host-env/bin/activate
+            pip install dnfile pyelftools pefile
+            git clone --no-checkout https://github.com/pixelomer/dotnet-switch.git /tmp/sdk-source
+            git -C /tmp/sdk-source checkout --detach "${SDK_COMMIT}"
+            python3 /tmp/sdk-source/build.py --profile net10-coreclr --jobs 4 --example basic
+            mkdir -p /work/coreclr-output
+            cp /tmp/sdk-source/artifacts/net10-coreclr/build.json /work/coreclr-output/
+            cp -r /tmp/sdk-source/artifacts/net10-coreclr/example /work/coreclr-output/example
+          ' 2>&1 | tee coreclr-source-build.log
+        env:
+          SDK_COMMIT: "da840208eb6501c971a254bd6967500a58c4010f"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coreclr-horizon-source-example
+          path: coreclr-output/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coreclr-source-build-log
+          path: coreclr-source-build.log
+          if-no-files-found: ignore
