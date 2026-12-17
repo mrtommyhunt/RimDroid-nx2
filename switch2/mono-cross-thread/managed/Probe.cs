@@ -1,0 +1,1 @@
+namespace RimDroidNX2 { public static class Probe { public static int Answer() => 42; public static int Main() { int n=Answer(); System.Console.WriteLine("Host managed Answer="+n); return n==42?0:1; } } }

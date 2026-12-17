@@ -1,0 +1,8 @@
+.mono-sdk/
+.runtime/
+.mono-nx/
+.notices/
+artifact/
+full-runtime/
+managed/bin/
+managed/obj/

@@ -1,0 +1,6 @@
+# v0.0.7 Mono cross-thread publication diagnostic
+Game target unchanged: RimWorld 1.6.4633 rev1270 / Unity 2022.3.35f1; this is .NET9 Mono, not Unity Mono. Full native runtime/components rebuilt from MIT sources, no proprietary binaries. Task 12 and v006 evidence in this directory.
+## Hardware
+Extract both switch/ and rimdroid-nx2-v007/ to SD root. Launch rimdroid-nx2-mono-v007.nro in fresh full-memory homebrew process. A once: verifies backend, dependencies, two pinned cores, actual allocator create, unpublished reader rejection, exact publish, reader cache invalidate, publication/close blocked while leased, known NATIVE fixture returns 17, releases, joins, closes mapping, restores affinity. + to exit. Send sdmc:/rimdroid-nx2-v007-XX.txt. If SDK denies affinity, no alternative allowed core, any error, or crash, stop and send log. Never bypass checks. Expected MANAGED BLOCKED even if native probe PASS; Mono-wide synchronization not proven.
+## Build
+Source build and real NRO link required; no archive fallback. SDK BCL, system native libs, ICU, zlib dependencies are prebuilt verified rel-3 package. CI builds original C# Answer=42 and runs it on host only. SHA256 manifest and final ELF symbols packaged. No game binaries. v006 branch untouched.
