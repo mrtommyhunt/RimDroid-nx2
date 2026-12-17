@@ -1,0 +1,68 @@
+name: Switch 2 Waylith v003 native platform
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-v0.0.3]
+    paths: ['switch2/waylith/**', '.github/workflows/switch2-waylith-v003.yml']
+permissions:
+  contents: read
+jobs:
+  inventory-host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run original .NET 10 workload on host
+        run: dotnet run --project switch2/waylith/managed/Probe.csproj -c Release
+      - name: Compile and run metadata-only original fixture (host)
+        run: |
+          dotnet build switch2/waylith/inventory/Inventory.csproj -c Release
+          dotnet switch2/waylith/inventory/bin/Release/net10.0/Inventory.dll --self > inventory-self.json
+          python3 - <<'PY'
+          import json
+          r,=json.load(open('inventory-self.json'))
+          assert r['kind']=='managed-CLI' and r['ilOnly'] and not r['managedNativeHeader']
+          assert any(i['module']=='rd_inventory_fixture' and i['entry']=='fixture_native' for i in r['imports'])
+          print('Metadata fixture PASS (host only)')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-v003-inventory-host
+          path: inventory-self.json
+  native-vulkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reuse pinned verified v012 SDK recipe
+        run: docker build -f .github/sdk-v012/Dockerfile -t rd-waylith-sdk .github/sdk-v012
+      - name: Compile native Vulkan probe
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/repo" -w /build/repo rd-waylith-sdk bash -c 'set -e; make -C switch2/waylith; export PATH="$DEVKITPRO/devkitA64/bin:$PATH"; aarch64-none-elf-readelf -h -lW switch2/waylith/rimdroid-nx2-waylith-v003.elf; aarch64-none-elf-nm --defined-only switch2/waylith/rimdroid-nx2-waylith-v003.elf | grep -E " [Tt] vk(CreateInstance|QueueSubmit|CmdFillBuffer)$"' 2>&1 | tee waylith-build.log
+      - name: Package original diagnostic and ELF for symbolization
+        run: |
+          mkdir -p artifact
+          cp switch2/waylith/rimdroid-nx2-waylith-v003.{nro,elf} artifact/
+          cp switch2/waylith/{README.md,SOURCE_AUDIT.md,CORECLR.md} artifact/
+          cp LICENSE artifact/LICENSE-project.txt
+          cp waylith-build.log artifact/
+          docker run --rm -v "$PWD/artifact:/out" rd-waylith-sdk bash -c 'set -e; mkdir -p /out/LICENSES; cp -r "$DEVKITPRO/libounce/licenses" /out/LICENSES/libounce; cp -r "$DEVKITPRO/portlibs/switch2/share/licenses/ouncevk" /out/LICENSES/ouncevk'
+          (cd artifact && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-waylith-v003-native
+          path: artifact/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waylith-v003-build-log
+          path: waylith-build.log
+          if-no-files-found: ignore
