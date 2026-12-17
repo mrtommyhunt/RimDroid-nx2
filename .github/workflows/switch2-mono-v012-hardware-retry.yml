@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [switch2/mono-v0.0.12]
-    paths: ['.github/workflows/switch2-mono-v012-hardware-retry.yml']
+    paths: ['.github/workflows/switch2-mono-v012-hardware-retry.yml', '.github/sdk-v012/**']
 jobs:
   source-runtime-nro:
     runs-on: ubuntu-latest
@@ -53,20 +53,10 @@ jobs:
             switch2/mono-aot/aot-output/
             switch2/mono-aot/aot-evidence/
           if-no-files-found: error
-      - uses: actions/checkout@v4
-        with:
-          repository: ouncebrew/ounce-devkit
-          ref: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
-          path: .ounce-devkit-ci
-          persist-credentials: false
-      - name: Build SDK image
+      - name: Build SDK image from exact official release packages
         run: |
           export DOCKER_CONFIG="$(mktemp -d)"
-          for attempt in 1 2 3; do
-            if docker build -t rimdroid-ounce-devkit .ounce-devkit-ci; then exit 0; fi
-            sleep 10
-          done
-          exit 1
+          docker build -f .github/sdk-v012/Dockerfile -t rimdroid-ounce-devkit .github/sdk-v012
       - name: Attempt full native runtime rebuild from source
         run: |
           set -o pipefail
