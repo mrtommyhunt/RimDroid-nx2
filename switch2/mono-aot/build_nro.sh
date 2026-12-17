@@ -28,7 +28,7 @@ export MONO_NX_ROOT="$sdk/dotnet_runtime" ICU_NX_INSTALL_DIR="$sdk/icu/libnx" RD
 make -C "$nx/native/interpreter" MONO_NX_USE_CIMGUI=0 MONO_NX_USE_SDL2=0 MONO_NX_USE_OPENGL=0 MONO_NX_USE_OPENAL=0 TARGET=rimdroid-nx2-mono-v010 NO_ICON=1 APP_TITLE="RimDroid NX2 Checked Probe" APP_VERSION=0.0.10
 elf="$nx/native/interpreter/rimdroid-nx2-mono-v010.elf"
 aarch64-none-elf-nm --defined-only "$elf" > "$root/final.symbols"
-for symbol in rd_nx_staging_abi rd_nx_static_only rd_nx_probe_run rd_nx_probe_cache_begin rd_nx_probe_cache_end rd_nx_block rd_nx_stage rd_nx_managed_ready mono_aot_register_module rd_nx_jit_publish_new mono_codeman_disable_write_range_ex mono_jit_init mono_runtime_invoke; do
+for symbol in rd_nx_staging_abi rd_nx_static_only rd_nx_probe_method rd_nx_probe_cache_begin rd_nx_probe_cache_end rd_nx_block rd_nx_stage rd_nx_managed_ready mono_aot_register_module rd_nx_jit_publish_new mono_codeman_disable_write_range_ex mono_jit_init mono_runtime_invoke; do
   grep -E " [Tt] $symbol$" "$root/final.symbols"
 done
 aarch64-none-elf-readelf -lW "$elf" > "$root/aot-evidence/final-program-headers.txt"

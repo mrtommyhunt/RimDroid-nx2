@@ -20,7 +20,7 @@ extern int rd_nx_jit_try_free(JitAreaNode*);
 extern unsigned rd_nx_staging_abi(void);
 extern int rd_nx_managed_ready(void);
 extern int rd_nx_static_only(void);
-extern int rd_nx_probe_run(MonoImage*);
+extern MonoMethod *rd_nx_probe_method(MonoImage*);
 static int fd=-1;
 static pthread_mutex_t log_lock=PTHREAD_MUTEX_INITIALIZER;
 static bool init_started=false;
@@ -151,8 +151,25 @@ int main(void) {
     MonoAssembly *assembly=mono_domain_assembly_open(domain,"Probe.dll");
     if(!assembly){report("Assembly load FAIL\n");goto cleanup;}
     MonoImage *image=mono_assembly_get_image(assembly);
-    int probe_result=rd_nx_probe_run(image);
-    report("Probe diagnostic returned %d (0 = managed PASS)\n",probe_result);
+    MonoMethod *m=rd_nx_probe_method(image);
+    if(!m){report("Probe resolution FAIL; no managed invocation.\n");goto cleanup;}
+    MonoObject *exc=NULL;
+    report("Invoking managed Answer via mono_runtime_invoke\n");
+    MonoObject *value=mono_runtime_invoke(m,NULL,NULL,&exc);
+    if(exc){
+        MonoClass *ec=mono_object_get_class(exc);
+        report("Managed exception: %s.%s\n",ec?mono_class_get_namespace(ec):"?",ec?mono_class_get_name(ec):"?");
+        goto cleanup;
+    }
+    if(!value || mono_object_get_class(value)!=mono_get_int32_class()){
+        report("Managed return FAIL: not boxed System.Int32\n");goto cleanup;
+    }
+    void *unboxed=mono_object_unbox(value);
+    if(!unboxed){report("Managed unbox FAIL\n");goto cleanup;}
+    int32_t actual=0;
+    memcpy(&actual,unboxed,sizeof(actual));
+    report("Managed Answer: %s (%d, expected 42)\n",actual==42?"PASS":"FAIL",(int)actual);
+    if(actual==42)report("GENUINE MANAGED INVOCATION PASS\n");
 cleanup:
     report("Calling mono_jit_cleanup\n"); mono_jit_cleanup(domain);
     report("Mono cleanup returned\n");

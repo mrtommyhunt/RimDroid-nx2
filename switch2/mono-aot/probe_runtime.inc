@@ -26,8 +26,8 @@ static MonoMethod *rd_probe_resolve(MonoImage *image)
         rd_nx_stage("Probe identity FAIL: MVID"); return NULL;
     }
     guint32 token=0,method_token=0,method_start=0,method_end=0;
-    int rows=mono_image_get_table_rows(image,MONO_TABLE_TYPEDEF);
-    int methods=mono_image_get_table_rows(image,MONO_TABLE_METHOD);
+    int rows=table_info_get_rows(&image->tables[MONO_TABLE_TYPEDEF]);
+    int methods=table_info_get_rows(&image->tables[MONO_TABLE_METHOD]);
     snprintf(line,sizeof(line),"Metadata rows TypeDef=%d MethodDef=%d",rows,methods);rd_nx_stage(line);
     if (rows!=2 || methods!=1) {rd_nx_stage("Unexpected Probe metadata shape");return NULL;}
     for(int i=0;i<rows;i++){
@@ -117,32 +117,12 @@ static MonoMethod *rd_probe_resolve(MonoImage *image)
     rd_nx_stage("Validated static Int32 Answer() token 0x06000001");
     return m;
 }
-int rd_nx_probe_run(MonoImage *image)
+MonoMethod *rd_nx_probe_method(MonoImage *image)
 {
     MonoMethod *m;
     MONO_ENTER_GC_UNSAFE;
     m=rd_probe_resolve(image);
     MONO_EXIT_GC_UNSAFE;
-    if(!m)return -1;
-    MonoObject *exc=NULL;
-    rd_nx_stage("Invoking managed Answer via mono_runtime_invoke");
-    MonoObject *value=mono_runtime_invoke(m,NULL,NULL,&exc);
-    if(exc){
-        MonoClass *ec=mono_object_get_class(exc);char line[512];
-        snprintf(line,sizeof(line),"Managed exception: %s.%s",m_class_get_name_space(ec),m_class_get_name(ec));rd_nx_stage(line);
-        return -2;
-    }
-    if(!value || mono_object_get_class(value)!=mono_defaults.int32_class){
-        rd_nx_stage("Managed return FAIL: not boxed System.Int32");return -3;
-    }
-    int actual=0;
-    void *unboxed=mono_object_unbox(value);
-    if(!unboxed)return -4;
-    memcpy(&actual,unboxed,sizeof(actual));
-    char line[128];
-    snprintf(line,sizeof(line),"Managed Answer: %s (%d, expected 42)",actual==42?"PASS":"FAIL",actual);rd_nx_stage(line);
-    if(actual!=42)return -5;
-    rd_nx_stage("GENUINE MANAGED INVOCATION PASS");
-    return 0;
+    return m;
 }
 #endif
