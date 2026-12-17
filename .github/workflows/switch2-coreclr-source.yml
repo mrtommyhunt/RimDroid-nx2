@@ -27,7 +27,9 @@ jobs:
             uv python install 3.12
             uv venv --python 3.12 /tmp/python312
             . /tmp/python312/bin/activate
-            uv pip install dnfile pyelftools pefile
+            /tmp/host-env/bin/uv pip install --python /tmp/python312/bin/python dnfile pyelftools pefile
+            python3 --version
+            python3 -c "import inspect, tarfile; assert \"filter\" in inspect.signature(tarfile.TarFile.extractall).parameters"
             git clone --no-checkout https://github.com/pixelomer/dotnet-switch.git /tmp/sdk-source
             git -C /tmp/sdk-source checkout --detach "${SDK_COMMIT}"
             python3 /tmp/sdk-source/build.py --profile net10-coreclr --jobs 4 --example basic
