@@ -1,0 +1,50 @@
+name: Switch 2 Waylith v007 PAL threading
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-v0.0.7]
+permissions:
+  contents: read
+jobs:
+  native-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reuse pinned hardware-tested SDK
+        run: docker build -f .github/sdk-v012/Dockerfile -t rd-waylith-sdk .github/sdk-v012
+      - name: Build diagnostic and verify target architecture
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/repo" -w /build/repo rd-waylith-sdk bash -c '
+            set -e
+            make -C switch2/waylith-v007
+            export PATH="$DEVKITPRO/devkitA64/bin:$PATH"
+            ELF=switch2/waylith-v007/rimdroid-nx2-waylith-v007.elf
+            aarch64-none-elf-readelf -h -lW "$ELF" | tee /tmp/elfinfo
+            grep -E "Machine:.*AArch64" /tmp/elfinfo
+            aarch64-none-elf-nm --defined-only "$ELF" > /tmp/symbols
+            aarch64-none-elf-nm -C --defined-only "$ELF" > /tmp/demangled
+            for sym in NativeMap NativeUnmap NativeProtect NativeAcquireWritableView WaylithPalSmoke WaylithThreadSmoke NativeGetCurrentStackBounds NativeSetThreadPriority; do grep -E " [Tt] $sym(\\(|$)" /tmp/demangled; done
+          ' 2>&1 | tee waylith-v007-build.log
+      - name: Package native NRO and evidence
+        run: |
+          mkdir -p artifact
+          cp switch2/waylith-v007/rimdroid-nx2-waylith-v007.{nro,elf} artifact/
+          cp switch2/waylith-v007/README.md switch2/waylith-v007/UPSTREAM-LICENSE.txt LICENSE artifact/
+          cp waylith-v007-build.log artifact/
+          docker run --rm -v "$PWD/artifact:/out" rd-waylith-sdk bash -c 'set -e; mkdir -p /out/LICENSES; cp -r "$DEVKITPRO/libounce/licenses" /out/LICENSES/libounce; cp -r "$DEVKITPRO/portlibs/switch2/share/licenses" /out/LICENSES/switch2-portlibs'
+          (cd artifact && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-waylith-v007-native
+          path: artifact/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waylith-v007-build-log
+          path: waylith-v007-build.log
+          if-no-files-found: ignore
