@@ -30,12 +30,28 @@ public static class Stress {
     [DllImport("__Internal", EntryPoint="rd_nx_probe_native_add")]
     private static extern int NativeAdd(int a, int b);
     public static int Interop() { int n = NativeAdd(19, 21); return n + 2; }
+    public static int CollectRepeated() {
+        byte[] survivor = new byte[1024]; survivor[0]=42;
+        for(int g=0;g<4;g++) {
+            for(int i=0;i<32;i++){byte[] v=new byte[1024];v[0]=(byte)i;GC.KeepAlive(v);}
+            GC.Collect(); if(survivor[0]!=42)return -1;
+        }
+        int n=survivor[0];GC.KeepAlive(survivor);return n;
+    }
+    public static int Ping() => 42;
+    public static int DelegateOnly() { Func<int> f=Ping; return f(); }
+    [DllImport("__Internal", EntryPoint="rd_nx_thread_trace")]
+    private static extern void ThreadTrace(int stage);
+    public static int ThreadConstruct() {
+        ThreadTrace(1); Thread t=new Thread(Worker); ThreadTrace(2);
+        return t.IsAlive ? -1 : 42;
+    }
     private static int threadResult;
-    private static void Worker() { int x = 0; for (int i=1;i<=6;i++) x+=i*2; Interlocked.Exchange(ref threadResult,x); }
+    private static void Worker() { ThreadTrace(5); int x = 0; for (int i=1;i<=6;i++) x+=i*2; Interlocked.Exchange(ref threadResult,x); ThreadTrace(6); }
     public static int Threading() {
         threadResult=0;
-        Thread t = new Thread(Worker); t.IsBackground=true; t.Start();
-        if (!t.Join(2000)) return -2000;
+        ThreadTrace(1); Thread t = new Thread(Worker); ThreadTrace(2); t.IsBackground=true; ThreadTrace(3); t.Start(); ThreadTrace(4);
+        if (!t.Join(2000)) return -2000; ThreadTrace(7);
         return Volatile.Read(ref threadResult);
     }
 }

@@ -1,0 +1,17 @@
+api_area,symbol_or_feature,status,evidence,notes
+threading,mono_thread_attach,required,Task17 stress/threading audit + Unity Mono embed API,Needed for native->Mono thread attach tests and Unity callbacks
+threading,mono_thread_detach,required,Task17 stress/threading audit + Unity Mono embed API,Must pair attach on foreign threads
+threading,mono_threads_platform_yield,port-required,Unity Mono unity/libnx2/libnx2_thread_info.c is stub (no-op),Implement real yield/sleep for libnx2
+threading,mono_threads_get_stack_bounds,port-required,Unity Mono libnx2 stub returns hardcoded 2MB/NULL,Must use real thread stack bounds
+gc,mono_gc_collect,required,Task 17 GC stress uses GC.Collect,Triggers SGen; currently blocked by overbroad mprotect guard on libnx
+gc,mono_memory_barrier_process_wide,port-required,.NET 9 libnx path uses mprotect RW/NONE on helper page outside fake heap,Same risk class in Unity Mono if libnx path implemented similarly
+memory,mono_mprotect,guarded,source_rebuild.sh injects exec/fake-heap guard,Keep EXEC/JIT block absolute; allow non-exec data transitions
+aot,mono_aot_get_cached_class_name/name table,required,Task 16/17 AOT audit,Compiler must emit complete rows; runtime fallback is diagnostic only
+aot,mono_jit_set_aot_mode MONO_AOT_MODE_INTERP_ONLY,required-for-bringup,v0.0.11 main.c uses interp-only,Use as first safe mode before any JIT/AOT hybrid claims
+runtime,mono_jit_init / mono_jit_cleanup,required,v0.0.11 main.c,Unity Mono bring-up smoke test
+runtime,mono_domain_assembly_open / mono_assembly_get_image,required,v0.0.11 main.c,Load Probe/Stress and later RimWorld assemblies
+runtime,mono_runtime_invoke,required,v0.0.11 main.c + stress,Managed probe execution path
+runtime,mono_class_from_name / mono_class_get_method_from_name,required,v0.0.11 main.c,Managed lookup path
+embedding,mono_unity_set_embeddinghostname / unity config args,port-required,Unity Mono unity/libnx2/libnx2_mono_support.c,Need sdmc-specific config and Unity 2022.3.35f1 embedding expectations
+io,icall file/path mapping,port-required,Unity Mono unity_config.h PLATFORM_LIBNX2,Map RimWorldLinux_Data and sdmc:/rimdroid paths
+publishing,kaihenJitPublishRanges / static JIT publisher,required-existing,allocator.c / mono-codeman-libnx.c replacement,Static-only executable publication; no dynamic exec alloc in final mode

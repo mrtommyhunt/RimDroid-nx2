@@ -27,8 +27,11 @@ test -x "$compiler"
 sha256sum "$compiler" > "$root/compiler-evidence/source-compiler.sha256"
 core="$sdk/dotnet_runtime/artifacts/bin/mono/libnx.arm64.Debug"
 framework="$sdk/dotnet_runtime/artifacts/bin/runtime/net9.0-libnx-Debug-arm64"
-cp "$root/managed/bin/Release/net9.0/Probe.dll" "$root/compiler-evidence/"
+cp "$core/System.Private.CoreLib.dll" "$framework/System.Runtime.dll" "$root/managed/bin/Release/net9.0/Probe.dll" "$root/compiler-evidence/"
+(cd "$root/compiler-evidence" && sha256sum *.dll > input.sha256)
 cd "$root/compiler-evidence"
 export MONO_PATH="$PWD:$core:$framework"
+export MONO_LOG_LEVEL=debug MONO_LOG_MASK=asm
+# Match the SDK compiler working directory: actual CoreLib and System.Runtime present locally.
 "$compiler" --path="$MONO_PATH" --aot=interp,static,tool-prefix=aarch64-none-elf-,outfile=Probe.dll.o Probe.dll 2>&1 | tee source-compiler-probe.log
 python3 "$root/probe_audit.py" Probe.dll Probe.dll.o | tee source-compiler-probe-audit.txt

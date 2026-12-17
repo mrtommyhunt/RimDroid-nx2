@@ -35,7 +35,7 @@ static unsigned count;
 #define MAX_COUNT 128u
 
 // Provides a link-time marker proving this source object replaced the original.
-unsigned rd_nx_staging_abi(void) { return 11; }
+unsigned rd_nx_staging_abi(void) { return 12; }
 
 static Node *lookup(void *address, JIT_AREA_LOOKUP kind, ptrdiff_t *offset) {
     uintptr_t p=(uintptr_t)address;

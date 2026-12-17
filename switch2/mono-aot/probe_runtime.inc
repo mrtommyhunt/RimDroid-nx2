@@ -118,7 +118,7 @@ MonoMethod *rd_nx_probe_method(MonoImage *image)
 #include "rd_stress_identity.h"
 static MonoMethod *rd_stress_resolve(MonoImage *image,const char *method_name)
 {
-    const char *allowed[]={"Allocation","Collect","Exceptions","Generics","Reflection","Interop","Threading"};
+    const char *allowed[]={"Allocation","Collect","Exceptions","Generics","Reflection","Interop","Threading","CollectRepeated","DelegateOnly","ThreadConstruct","Ping"};
     gboolean allowed_name=FALSE;
     for(unsigned i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++) if(!strcmp(method_name,allowed[i]))allowed_name=TRUE;
     if(!allowed_name || !image || !image->assembly || strcmp(image->assembly->aname.name,"Stress") ||

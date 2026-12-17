@@ -125,6 +125,7 @@ f.write_text(t)
 
 PY
 python3 "$root/trace_aot.py" "$runtime/src/mono/mono/mini/aot-runtime.c"
+python3 "$root/patch_gc_thread.py" "$runtime"
 export ROOTFS_DIR="$DEVKITPRO"
 export ICU_NX_INSTALL_DIR="$sdk/icu/libnx"
 export CFLAGS="-I$DEVKITPRO/portlibs/switch2/include -I$DEVKITPRO/libounce/include"

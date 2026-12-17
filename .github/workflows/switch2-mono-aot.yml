@@ -1,8 +1,8 @@
-name: Switch 2 Mono managed compatibility and name-table diagnostics
+name: Switch 2 Mono GC and threading isolation
 on:
   workflow_dispatch:
   push:
-    branches: [switch2/mono-v0.0.11]
+    branches: [switch2/mono-v0.0.12]
     paths: ['switch2/mono-aot/**', '.github/workflows/switch2-mono-aot.yml']
 jobs:
   source-runtime-nro:
@@ -29,6 +29,8 @@ jobs:
           cc -shared -fPIC switch2/mono-aot/stress/native.c -o /tmp/rd-stress.so
           dotnet run --project switch2/mono-aot/stress/host/Host.csproj -c Release -- /tmp/rd-stress.so
           python3 switch2/mono-aot/name_table.py
+          cc -Wall -Wextra -Werror switch2/mono-aot/gc_policy_test.c -o /tmp/rd-gc-policy
+          /tmp/rd-gc-policy
       - uses: actions/checkout@v4
         with:
           repository: exelix11/mono-nx
@@ -43,10 +45,10 @@ jobs:
       - name: Compile target AOT modules and audit ARM64 relocations
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v011-aot.log
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 devkitpro/devkita64:20260219 bash switch2/mono-aot/aot_compile.sh 2>&1 | tee mono-v012-aot.log
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v011-aot-objects
+          name: rimdroid-nx2-v012-aot-objects
           path: |
             switch2/mono-aot/aot-output/
             switch2/mono-aot/aot-evidence/
@@ -71,13 +73,13 @@ jobs:
           docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash -c 'set -e; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpio build-essential python3 git clang libclang-dev cmake ninja-build libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext file; bash switch2/mono-aot/source_rebuild.sh' 2>&1 | tee full-runtime-build.log
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v011-full-runtime-source-build
+          name: rimdroid-nx2-v012-full-runtime-source-build
           path: switch2/mono-aot/full-runtime/
           if-no-files-found: error
       - name: Link source-built runtime and components into NRO
         run: |
           set -o pipefail
-          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/build_nro.sh 2>&1 | tee mono-v011-link.log
+          docker run --rm -v "$PWD:/build/rimdroid-nx2" -w /build/rimdroid-nx2 rimdroid-ounce-devkit bash switch2/mono-aot/build_nro.sh 2>&1 | tee mono-v012-link.log
       - name: Package and check runtime dependencies
         run: |
           root=switch2/mono-aot
@@ -90,17 +92,17 @@ jobs:
           (cd "$root/artifact" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-nx2-v011-mono-aot
+          name: rimdroid-nx2-v012-mono-aot
           path: switch2/mono-aot/artifact/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rimdroid-nx2-v011-full-source-log
+          name: rimdroid-nx2-v012-full-source-log
           path: |
             full-runtime-build.log
-            mono-v011-link.log
-            mono-v011-aot.log
+            mono-v012-link.log
+            mono-v012-aot.log
             switch2/mono-aot/aot-evidence/
           if-no-files-found: ignore
 
@@ -135,7 +137,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rimdroid-nx2-v011-source-compiler-audit
+          name: rimdroid-nx2-v012-source-compiler-audit
           path: |
             source-cross-compiler.log
             switch2/mono-aot/compiler-evidence/
