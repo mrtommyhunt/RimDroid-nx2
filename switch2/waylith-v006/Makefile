@@ -62,7 +62,7 @@ CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -DTARGET_LIBNX
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-specs=$(DEVKITPRO)/libounce/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+LDFLAGS	=	-specs=$(DEVKITPRO)/libounce/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--undefined=_Z25NativeAcquireWritableViewPvm
 
 LIBS	:= -lkaihen -lnx
 
