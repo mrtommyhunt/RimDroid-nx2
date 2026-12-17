@@ -32,6 +32,31 @@ jobs:
             python3 -c "import inspect, tarfile; assert \"filter\" in inspect.signature(tarfile.TarFile.extractall).parameters"
             git clone --no-checkout https://github.com/pixelomer/dotnet-switch.git /tmp/sdk-source
             git -C /tmp/sdk-source checkout --detach "${SDK_COMMIT}"
+            # Patch only the two host tooling projects after the pinned source checkout.
+            # GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx: fixed in 9.0.21; pin 9.0.23.
+            python3 - << "PY"
+          from pathlib import Path
+          wrapper = Path("/tmp/sdk-source/build.py")
+          text = wrapper.read_text()
+          anchor = "if not a.fetch_only:\n    command ="
+          assert text.count(anchor) == 1, "unexpected upstream build wrapper"
+          injection = """if not a.fetch_only:
+              from subprocess import check_call, check_output
+              assert runtime.joinpath(".git").is_dir()
+              assert check_output(["git", "-C", str(runtime), "rev-parse", "HEAD"], text=True).strip() == spec["revision"] == "4a1e59e06fba330166a070eab784cc37a3232f6a"
+              for relative in ("src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"):
+                  project = runtime / relative
+                  original = project.read_text()
+                  needle = "    <PackageReference Include=\\"NuGet.Packaging\\" Version=\\"$(NugetPackagingVersion)\\" />"
+                  assert original.count(needle) == 1 and "System.Security.Cryptography.Pkcs" not in original, relative
+                  fixed = needle + "\\n    <PackageReference Include=\\"System.Security.Cryptography.Pkcs\\" Version=\\"[9.0.23]\\" />"
+                  project.write_text(original.replace(needle, fixed))
+              check_call(["git", "-C", str(runtime), "diff", "--check"])
+              check_call(["git", "-C", str(runtime), "diff", "--", "src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"])
+              command ="""
+          wrapper.write_text(text.replace(anchor, injection))
+          compile(wrapper.read_text(), str(wrapper), "exec")
+          PY
             python3 /tmp/sdk-source/build.py --profile net10-coreclr --jobs 4 --example basic
             mkdir -p /work/coreclr-output
             cp /tmp/sdk-source/artifacts/net10-coreclr/build.json /work/coreclr-output/
