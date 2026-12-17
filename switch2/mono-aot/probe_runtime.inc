@@ -2,6 +2,7 @@
 // Original diagnostic appended to the pinned MIT class.c only in the libnx build.
 #if HOST_LIBNX
 #include "rd_probe_identity.h"
+#include <mono/metadata/row-indexes.h>
 extern void rd_nx_stage(const char *);
 extern void rd_nx_probe_cache_begin(void);
 extern int rd_nx_probe_cache_end(void);
@@ -112,7 +113,7 @@ static MonoMethod *rd_probe_resolve(MonoImage *image)
     ok=is_ok(sig_error) && !(cache&1);
     mono_error_cleanup(sig_error);
     if(!ok || !sig || !sig->ret || sig->param_count!=0 || sig->hasthis || sig->generic_param_count ||
-       sig->ret->type!=MONO_TYPE_I4 || sig->ret->byref){rd_nx_stage("Method signature FAIL");return NULL;}
+       sig->ret->type!=MONO_TYPE_I4 || m_type_is_byref(sig->ret)){rd_nx_stage("Method signature FAIL");return NULL;}
     rd_nx_stage("Validated static Int32 Answer() token 0x06000001");
     return m;
 }
