@@ -1,4 +1,5 @@
 name: Switch 2 Mono v012 hardware-only retry
+# Retry after portable C11 atomic initialization correction.
 on:
   workflow_dispatch:
   push:

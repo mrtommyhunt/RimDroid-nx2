@@ -94,7 +94,8 @@ static void *rd_worker(void *opaque) {
     return NULL;
 }
 static int rd_run_worker(MonoDomain *domain, MonoMethod *method) {
-    RdWorker w={.domain=domain,.method=method,.done=ATOMIC_VAR_INIT(false),.result=-1};
+    RdWorker w={.domain=domain,.method=method,.result=-1};
+    atomic_init(&w.done,false);
     pthread_t pt; pthread_attr_t attr;
     int rc=pthread_attr_init(&attr);
     if(rc){report("pthread_attr_init failed: %d\n",rc);return -1;}
