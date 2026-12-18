@@ -1,0 +1,154 @@
+name: Waylith alpha006 full source integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-alpha006]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - name: Compile and execute original fixture on CI host
+        run: |
+          set -o pipefail
+          mkdir -p switch2/waylith-v009/include fixture-dist
+          dotnet build switch2/waylith-v008/fixture/WaylithFixture.csproj -c Release -o fixture-dist
+          dotnet fixture-dist/WaylithFixture.dll | tee fixture-dist/HOST-ONLY-results.txt
+          test "$(grep -c '^42$' fixture-dist/HOST-ONLY-results.txt)" = 5
+          python3 switch2/waylith-v008/fixture/generate.py fixture-dist/WaylithFixture.dll switch2/waylith-v009/include/fixture_manifest.h
+          mkdir -p switch2/waylith-v008/include
+          cp switch2/waylith-v009/include/fixture_manifest.h switch2/waylith-v008/include/fixture_manifest.h
+          python3 switch2/waylith-alpha002/generate_mapper.py
+          dotnet build switch2/waylith-alpha004/fixture/Answer.csproj -c Release -o answer-host
+          status=0; dotnet answer-host/WaylithAlpha005Answer.dll || status=$?
+          echo "HOST ONLY original Answer exit=$status" | tee fixture-dist/HOST-ONLY-answer.txt
+          test "$status" = 42
+      - name: Download verified prior runtime data inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: waylith-v009-guarded-full-runtime
+          run-id: 50190410115
+          github-token: ${{ github.token }}
+          path: prior-runtime
+      - name: Verify prior runtime data inputs
+        run: |
+          echo '9a9655d008bd3fc36ce68f174e6fe950469e047728d38795465d599bfa40173f  prior-runtime/example/managed/System.Private.CoreLib.dll' | sha256sum -c -
+          echo 'ca9bbf4d539a7032a7d66290d7ffcb93e6f93f6e8864acc8dade210af8ed38b3  prior-runtime/example/managed/Probe.dll' | sha256sum -c -
+      - name: Download Alpha005 ELF for hardware backtrace
+        uses: actions/download-artifact@v4
+        with:
+          name: waylith-alpha005-guarded-full-runtime
+          run-id: 50301181904
+          github-token: ${{ github.token }}
+          path: alpha005-evidence
+      - name: Verify Alpha005 evidence and symbolize hardware return addresses
+        run: |
+          (cd alpha005-evidence && sha256sum -c SHA256SUMS)
+          echo 'b5d90b98d08ceeb26802a5e5b38ae5649a32eb41ef70dee6f7440e5c2710034d  alpha005-evidence/example/coreclr-host-probe.elf' | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y binutils-aarch64-linux-gnu
+          python3 switch2/waylith-alpha006/symbolize.py alpha005-evidence/example/coreclr-host-probe.elf | tee alpha005-backtrace.txt
+      - name: Build pinned Horizon CoreCLR source and host probe
+        run: |
+          set -o pipefail
+          docker build -f .github/sdk-v012/Dockerfile -t rd-coreclr-sdk .github/sdk-v012
+          docker run --rm -e SDK_COMMIT -v "$PWD:/work" -w /work rd-coreclr-sdk bash -c '
+            set -e
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential clang libclang-dev cmake ninja-build git curl python3 python3-venv cpio libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext pkg-config
+            bash /work/switch2/waylith-v009/sdk/patch-sdk.sh
+            python3 -m venv /tmp/host-env
+            . /tmp/host-env/bin/activate
+            pip install uv
+            uv python install 3.12
+            uv venv --python 3.12 /tmp/python312
+            . /tmp/python312/bin/activate
+            /tmp/host-env/bin/uv pip install --python /tmp/python312/bin/python dnfile pyelftools pefile
+            python3 --version
+            python3 -c "import inspect, tarfile; assert \"filter\" in inspect.signature(tarfile.TarFile.extractall).parameters"
+            git clone --no-checkout https://github.com/pixelomer/dotnet-switch.git /tmp/sdk-source
+            git -C /tmp/sdk-source checkout --detach "${SDK_COMMIT}"
+            # Patch only the two host tooling projects after the pinned source checkout.
+            # GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx: fixed in 9.0.21; pin 9.0.23.
+            python3 - << "PY"
+          from pathlib import Path
+          wrapper = Path("/tmp/sdk-source/build.py")
+          text = wrapper.read_text()
+          anchor = "if not a.fetch_only:\n    command ="
+          assert text.count(anchor) == 1, "unexpected upstream build wrapper"
+          injection = """if not a.fetch_only:
+              from subprocess import check_call, check_output
+              assert runtime.joinpath(".git").is_dir()
+              assert check_output(["git", "-C", str(runtime), "rev-parse", "HEAD"], text=True).strip() == spec["revision"] == "4a1e59e06fba330166a070eab784cc37a3232f6a"
+              for relative in ("src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"):
+                  project = runtime / relative
+                  original = project.read_text()
+                  needle = "    <PackageReference Include=\\"NuGet.Packaging\\" Version=\\"$(NugetPackagingVersion)\\" />"
+                  assert original.count(needle) == 1 and "System.Security.Cryptography.Pkcs" not in original, relative
+                  fixed = needle + "\\n    <PackageReference Include=\\"System.Security.Cryptography.Pkcs\\" Version=\\"[9.0.23]\\" />"
+                  project.write_text(original.replace(needle, fixed))
+              check_call(["git", "-C", str(runtime), "diff", "--check"])
+              check_call(["git", "-C", str(runtime), "diff", "--", "src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"])
+              check_call([sys.executable, "/work/switch2/waylith-alpha006/adapt.py", str(runtime)])
+              command ="""
+          wrapper.write_text(text.replace(anchor, injection))
+          compile(wrapper.read_text(), str(wrapper), "exec")
+          PY
+            python3 /tmp/sdk-source/build.py --profile net10-coreclr --jobs 4 --example basic
+            mkdir -p /work/coreclr-alpha006-output
+            cp /tmp/sdk-source/artifacts/net10-coreclr/build.json /work/coreclr-alpha006-output/
+            cp -r /tmp/sdk-source/artifacts/net10-coreclr/example /work/coreclr-alpha006-output/example
+            cp /tmp/sdk-source/artifacts/sources/net10-coreclr/LICENSE.TXT /work/coreclr-alpha006-output/
+            cp /work/switch2/waylith-alpha006/{README.md,WRITE_BARRIER_AUDIT.md} /work/coreclr-alpha006-output/
+            cp /work/alpha005-backtrace.txt /work/coreclr-alpha006-output/
+            mkdir -p /work/coreclr-alpha006-output/waylith-alpha006-fixtures /work/coreclr-alpha006-output/waylith-alpha002-runtime
+            cp /work/prior-runtime/example/managed/{System.Private.CoreLib.dll,Probe.dll} /work/coreclr-alpha006-output/waylith-alpha002-runtime/
+            cp /work/fixture-dist/WaylithFixture.dll /work/coreclr-alpha006-output/waylith-alpha006-fixtures/
+            cp /work/fixture-dist/HOST-ONLY-answer.txt /work/coreclr-alpha006-output/
+            cp /work/fixture-dist/HOST-ONLY-results.txt /work/switch2/waylith-v009/include/fixture_manifest.h /work/coreclr-alpha006-output/
+            mkdir -p /work/coreclr-alpha006-output/LICENSES
+            cp -r "$DEVKITPRO/libounce/licenses" /work/coreclr-alpha006-output/LICENSES/libounce
+            cp -r "$DEVKITPRO/portlibs/switch2/share/licenses" /work/coreclr-alpha006-output/LICENSES/switch2-portlibs
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-readelf" -h -lW /work/coreclr-alpha006-output/example/coreclr-host-probe.elf > /work/coreclr-alpha006-output/elf-info.txt
+            grep -E "Machine:.*AArch64" /work/coreclr-alpha006-output/elf-info.txt
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm" -C --defined-only /work/coreclr-alpha006-output/example/coreclr-host-probe.elf > /tmp/coreclr-v009-symbols
+            grep -E " [Tt] coreclr_initialize$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithVerifyTemplate$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithVerifyStaticBarrier$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] RhpAssignRef(Arm64)?$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] RhpCheckedAssignRefArm64$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] RhpByRefAssignRefArm64$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithStartupTrace$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] PAL_InitializeCoreCLR$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithPalSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithThreadSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithFileSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithDescriptorSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithSyncSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] rdFsdevPreadOwned$" /tmp/coreclr-v009-symbols
+            cp /work/switch2/waylith-v009/sdk/{driver-source.diff,driver-offset-read.txt,libounce-source-LICENSE.txt} /work/coreclr-alpha006-output/
+            cp /tmp/coreclr-v009-symbols /work/coreclr-alpha006-output/symbols.txt
+            (cd /work/coreclr-alpha006-output && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          ' 2>&1 | tee coreclr-alpha006-source-build.log
+        env:
+          SDK_COMMIT: "da840208eb6501c971a254bd6967500a58c4010f"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha006-guarded-full-runtime
+          path: coreclr-alpha006-output/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waylith-alpha006-full-build-log
+          path: coreclr-alpha006-source-build.log
+          if-no-files-found: ignore
