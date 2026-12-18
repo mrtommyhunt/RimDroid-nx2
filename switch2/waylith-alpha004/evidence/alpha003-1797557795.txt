@@ -1,0 +1,153 @@
+----- Boot: Waylith alpha003 timestamp=1797557795 -----
+ALPHA BEGIN: linked CoreCLR alpha preflight
+
+----- Boot: Waylith v0.0.9 linked CoreCLR preflight -----
+ALPHA STAGE: WaylithPalSmoke
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+ALPHA STAGE: WaylithThreadSmoke
+Main stack bounds: PASS low=0x72fb61b000 high=0x72fb72b000 local=0x72fb728387
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0x54e2565000 high=0x54e2764fd0 local=0x54e2764f17
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+PAL threading diagnostic: PASS (native only)
+ALPHA STAGE: WaylithFileSmoke
+Owned assembly fixture: sdmc:/switch/waylith-v009/WaylithFixture.dll bytes=10752
+Unapproved path rejected: PASS
+Unaligned offset rejected: PASS
+Beyond EOF rejected: PASS
+Zero size rejected: PASS
+Private assembly data snapshot: PASS
+Read-only mapped permissions: PASS
+Original DLL checksum and PE header: PASS
+Zero final page padding: PASS
+Read-only same-permission check: PASS
+Writable promotion rejected: PASS
+Executable promotion rejected: PASS
+Writable alias rejected: PASS
+Partial unmap rejected: PASS
+Exact offset snapshot: PASS
+Offset bytes and padding: PASS
+Offset whole unmap: PASS
+Assembly unchanged after rejected operations: PASS
+Assembly whole unmap: PASS
+PAL assembly snapshot: PASS (data only)
+ALPHA STAGE: WaylithDescriptorSmoke
+Original descriptor open: PASS
+Descriptor duplicate: PASS
+Set shared cursor: PASS
+Driver offset read: PASS
+Original and duplicate cursor unchanged: PASS
+Original descriptor close: PASS
+Descriptor write mapping rejected: PASS
+Descriptor executable mapping rejected: PASS
+Unaligned descriptor mapping rejected: PASS
+PAL NativeMap FILE_MAP_READ flags: PASS
+Duplicate cursor still unchanged: PASS
+PAL exact descriptor offset mapping: PASS
+Duplicate close: PASS
+Read-only view after descriptor closed: PASS
+Descriptor view zero padding: PASS
+Descriptor writable alias rejected: PASS
+Descriptor RX promotion rejected: PASS
+Descriptor offset bytes after close: PASS
+Descriptor whole unmap: PASS
+Offset whole unmap: PASS
+ALPHA STAGE: WaylithSyncSmoke
+Owned data page RW->NONE rc=0x0
+Owned data page no-access query: PASS
+Owned data page RW restored: PASS
+One-shot immutable RX image mapped: PASS
+Published RX writable alias rejected: PASS
+Published RX rewrite rejected: PASS
+Cross-core native reader joined: PASS
+Publisher core=0 reader core=1 native returned=42
+RX image unmapped only after reader join: PASS
+Publisher affinity restored: PASS
+PAL descriptor=0 native sync=0 (not managed)
+PAL diagnostic result=0; CORECLR BLOCKED: general descriptor semantics, GC suspension and JIT not implemented. No managed code executed.
+ALPHA STAGE: source-built runtime snapshot
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/System.Private.CoreLib.dll (5167104 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/Probe.dll (4608 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built CoreCLR files mapped: PASS (data only, NOT assembly load)
+ALPHA STAGE: GC owned thread prerequisite
+CoreCLR actual PAL initialization hints: 0x32=1 0x33=1
+Owned worker create: 0
+GC checkpoint: before owned worker pause
+Owned worker pause rc=0x0 context rc=0x0 resume rc=0x0
+Context PC=0x887adf0 SP=0x551d2d5f40; paused counter stable=1 resumed counter advanced=1
+Owned pause/context/resume/join prerequisite: PASS (native only; NOT runtime GC)
+ALPHA STAGE: owned game input preflight (read-only)
+Game input Version.txt: PASS (bytes=18)
+Game input RimWorld.dll: PASS (bytes=298496)
+Game input RimWorld.runtimeconfig.json: PASS (bytes=2172)
+Game input RimWorld.deps.json: PASS (bytes=80859)
+Game input Assets.zip: PASS (bytes=255683410)
+Game input header/presence check: PASS; no assembly loaded, no assets extracted.
+ALPHA STAGE: runtime gate: GC suspension, dynamic JIT, managed loader and engine integration not verified
+GAME BOOT BLOCKED: no managed/game execution. No game files changed.
+ALPHA STAGE: actual registry rendezvous
+Runtime registry duplicate refcount and foreign removal rejection: PASS
+Registry checkpoint: actual LibnxPauseRegisteredThread -> FlushProcessWriteBuffers -> resume
+Registry held worker stable=1 resumed advanced=1 context valid=1
+Registry checkpoint: rendezvous over both runnable workers
+Actual runtime registry pause/rendezvous/resume/refcounts/teardown: PASS (native only)
+ALPHA STAGE: exact native JIT staging
+SDK JIT create rc=0x0 backend=0
+Exact staged publication #1=0 #2=0 untouched neighbor=1 overwrite/bounds rejected=1
+JIT reader checkpoint: known ARM64 code, reader core=1; publication during lease rejected=1
+Staged RX returned 42,43 expected 42,43; reader joined before close
+Exact range staged native JIT publication: PASS (NOT CoreCLR JIT)
+ALPHA STAGE: awaiting user opt-in for actual PAL_InitializeCoreCLR
+ALPHA STAGE: entering actual PAL_InitializeCoreCLR; dynamic executable allocation stays blocked
+StackReservation size=1073741824 result=0x54f18db000
+StackReservation size=135168 result=0x54d2938000
+StackReservation size=1576960 result=0x5531fa2000
+Actual PAL_InitializeCoreCLR returned 0x00000000; NOT coreclr_initialize or managed execution.
+ALPHA END: PAL initialized; managed runtime gated; exiting via PAL
+NATIVE: exit code=0
+NATIVE: NativeFrame 0 return=80055d0
+NATIVE: NativeFrame 1 return=861e1f0
+NATIVE: NativeFrame 2 return=8002a78
+NATIVE: NativeFrame 3 return=80055b0

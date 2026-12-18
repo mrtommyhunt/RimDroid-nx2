@@ -1,0 +1,4 @@
+----- Boot: Waylith alpha003 timestamp=1797557717 -----
+ALPHA BEGIN: native alpha preflight
+ALPHA END: clean exit
+Diagnostics exit requested

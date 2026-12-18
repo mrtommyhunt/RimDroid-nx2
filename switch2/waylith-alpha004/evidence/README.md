@@ -1,0 +1,1 @@
+User-supplied hardware logs, transcribed from conversation, two successful linked CoreCLR PAL initialization runs. Second log ends at NativeFrame 3 as supplied; do not infer missing frames. Native-only preceding clean boot at timestamp 1797557717 is separate. No managed execution. Both report PAL result 0 and process exit code 0.
