@@ -1,0 +1,1 @@
+User-supplied hardware log transcriptions. First preflight failed file/descriptor snapshot with older fixture. After replacing the supplied matching DLLs, all regressions passed and coreclr_initialize entered real EEStartup; intentional guard aborted at CreateTemplate. No full runtime initialization or managed execution.

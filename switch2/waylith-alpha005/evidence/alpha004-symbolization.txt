@@ -1,0 +1,45 @@
+Verified artifact 17187590977 ZIP SHA256 a6da48d9c826a0c44969b684239bfb03e8cabbc33a3cab9257fe80e609b3ebdb; all 37 SHA256SUMS entries pass. AArch64 static PIE ELF, entry 0, RX PT_LOAD 0..0x8c6e28. Raw addresses do not resolve; bias 0x8000000 and return address -4 resolves the call sites. EEStartupHelper line 678 in Alpha004 patched source is pinned line 674 CallCountingManager::StaticInitialize (four inserted lines before). The abort was intentional.
+
+0x0000000000005734
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92
+0x00000000001b5b90
+ExecutableAllocator::CreateTemplate(void*, unsigned long, void (*)(unsigned char*, unsigned char*, unsigned long))
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+ExecutableAllocator::CreateTemplate(void*, unsigned long, void (*)(unsigned char*, unsigned char*, unsigned long))
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:1047
+0x00000000001abdac
+InitializeLoaderHeapConfig(InterleavedLoaderHeapConfig*, unsigned long, void*, void (*)(unsigned char*, unsigned char*, unsigned long), void (*)(unsigned char*, unsigned long))
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/interleavedloaderheap.cpp:554 (discriminator 2)
+0x000000000019ced4
+EEStartupHelper()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/ceemain.cpp:678
+0x000000000019db08
+EEStartup()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/ceemain.cpp:1126
+EEStartup()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/ceemain.cpp:1128
+0x000000000019dd28
+EnsureEEStarted()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/ceemain.cpp:304
+0x000000000001a6a0
+CorHost2::Start()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/corhost.cpp:100
+0x0000000000005d38
+coreclr_initialize
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/dlls/mscoree/exports.cpp:312 (discriminator 1)
+0x00000000000033c8
+main
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/main.cpp:204
+0x000000000000573c
+__wrap_abort
+:?
+0x000000000000578c
+__wrap__exit
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:94
+0x00000000008af134
+abort
+??:?
+0x0000000000005738
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92 (discriminator 1)
