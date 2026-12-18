@@ -1,0 +1,85 @@
+----- Boot: Waylith v0.0.9 timestamp=1797552999 -----
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+Main stack bounds: PASS low=0x467461b000 high=0x467472b000 local=0x46747286af
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0x55ade9b000 high=0x55ae09afd0 local=0x55ae09af1f
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+Owned assembly fixture: sdmc:/switch/waylith-v009/WaylithFixture.dll bytes=10752
+Unapproved path rejected: PASS
+Unaligned offset rejected: PASS
+Beyond EOF rejected: PASS
+Zero size rejected: PASS
+Private assembly data snapshot: PASS
+Read-only mapped permissions: PASS
+Original DLL checksum and PE header: PASS
+Zero final page padding: PASS
+Read-only same-permission check: PASS
+Writable promotion rejected: PASS
+Executable promotion rejected: PASS
+Writable alias rejected: PASS
+Partial unmap rejected: PASS
+Exact offset snapshot: PASS
+Offset bytes and padding: PASS
+Offset whole unmap: PASS
+Assembly unchanged after rejected operations: PASS
+Assembly whole unmap: PASS
+PAL assembly snapshot: PASS (data only)
+PAL threading diagnostic: PASS (native only)
+Original descriptor open: PASS
+Descriptor duplicate: PASS
+Set shared cursor: PASS
+Driver offset read: PASS
+Original and duplicate cursor unchanged: PASS
+Original descriptor close: PASS
+Descriptor write mapping rejected: PASS
+Descriptor executable mapping rejected: PASS
+Unaligned descriptor mapping rejected: PASS
+PAL NativeMap FILE_MAP_READ flags: PASS
+Duplicate cursor still unchanged: PASS
+PAL exact descriptor offset mapping: PASS
+Duplicate close: PASS
+Read-only view after descriptor closed: PASS
+Descriptor view zero padding: PASS
+Descriptor writable alias rejected: PASS
+Descriptor RX promotion rejected: PASS
+Descriptor offset bytes after close: PASS
+Descriptor whole unmap: PASS
+Offset whole unmap: PASS
+Owned data page RW->NONE rc=0x0
+Owned data page no-access query: PASS
+Owned data page RW restored: PASS
+One-shot immutable RX image mapped: PASS
+Published RX writable alias rejected: PASS
+Published RX rewrite rejected: PASS
+Cross-core native reader joined: PASS
+Publisher core=0 reader core=1 native returned=42
+RX image unmapped only after reader join: PASS
+Publisher affinity restored: PASS
+PAL descriptor snapshot: PASS (data only)
+Native synchronization diagnostic: PASS (not GC/JIT proof)
+PAL diagnostic: PASS
+CORECLR BLOCKED: no runtime initialization, general descriptor semantics, GC suspension or dynamic executable publication.
+No managed code executed.
+Diagnostics exit requested
