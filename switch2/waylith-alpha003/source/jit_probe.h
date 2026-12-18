@@ -18,7 +18,10 @@ static int alphaPublish(AlphaSlot& s,unsigned off,unsigned bytes){
  if(R_FAILED(kaihenJitPublishRanges(&s.jit,&range,1)))return -4;
  s.published|=bit;return 0;
 }
-struct AlphaJitReader {void* rx;unsigned core;int first=-1,second=-1;};
+struct AlphaJitReader {
+ void* rx; unsigned core; int first,second;
+ AlphaJitReader(void* address,unsigned targetCore):rx(address),core(targetCore),first(-1),second(-1){}
+};
 static void* alphaJitReader(void* arg){
  auto* r=static_cast<AlphaJitReader*>(arg);
  if(R_FAILED(svcSetThreadCoreMask(threadGetCurHandle(),r->core,1u<<r->core))||svcGetCurrentProcessorNumber()!=r->core)return arg;
