@@ -1,0 +1,1461 @@
+RimWorld 1.7 on Switch 2: runtime and porting research
+Research cutoff: 18 December 2026
+
+Executive findings
+The important distinction is between three separate achievements:
+
+Running native ARM64 code on Switch 2 under kaiHEN.
+
+Running a JIT compiler whose generated code is published through kaiHEN's protected executable-memory mechanism.
+
+Running CoreCLR with its complete managed execution environment, including GC, region-based write barriers, JIT helpers, thread suspension and managed exception handling.
+
+Public projects provide evidence for the first two. I have not established reproducible evidence of the third.
+
+The most promising development-time savings are:
+
+Reusing the existing kaiHEN JIT publication implementation rather than developing another executable-memory abstraction.
+
+Studying PPSSPP and Dolphin's Switch 2 JIT implementations.
+
+Investigating CoreCLR's ARM64 write-barrier manager and its supported configuration options before modifying GC internals.
+
+Treating the Android RimWorld port as a potential source of Waylith integration knowledge, while independently verifying its implementation and hardware claims.
+
+Keeping WaylithCLR and CoreCLR compatibility as separate questions: access to RimWorld's engine APIs does not establish that its custom runtime is available.
+
+I distinguish repository existence, documented implementation, published binaries and demonstrated hardware execution throughout the findings.
+
+1. Managed CoreCLR on Switch 2: a major discovery
+Confirmed
+project
+ Slay the Spire 2 has a public Switch 2 homebrew port using CoreCLR.
+
+Repository: asuasu/ounce-the-spire-2
+
+This is the most important discovery for your project.
+
+The repository describes a native Switch 2 port of Slay the Spire 2 using:
+
+Godot.
+
+.NET CoreCLR.
+
+ounce-devkit.
+
+kaiHEN.
+
+OunceVK.
+
+Original managed game assemblies and resources.
+
+Its README explicitly says that the original managed game code and resources run in the NRO. This is not a Linux emulator or a native reimplementation of the game. 
+
+GitHub
++1
+
+Evidence and reproducibility
+Slay the Spire 2 early access review: A sequel that polishes an already pretty perfect roguelike deckbuilder · Thinky Games
+ 
+Public hardware demonstration
+
+Original November 2026 demonstration and discussion
+
+The post includes gameplay media, a link to the source repository and subsequent reports of improved performance.
+
+The project also publishes installation instructions and prebuilt releases. Users provide their own legally owned Steam game files. 
+
+reddit.com
++1
+
+Exact pinned dependencies
+The project's tools/setup.sh contains reproducible source pins:
+
+Dependency
+
+Commit
+
+ounce-devkit
+
+5e957599bd498643d82e5470aec80da67a12685d
+
+Godot fork
+
+e56ba711de7ee3c1c7b2daebd4552da03ebe64cb
+
+CoreCLR fork
+
+0dfb31460864ebe01dcb3bf4d242aa5153a818ee
+
+libounce
+
+086e0be5db43ac5aed79f0c1e359f823286ee82c
+
+Source: tools/setup.sh. 
+
+GitHub
+
+The CoreCLR pin resolves to:
+
+asuasu/dotnet-runtime-ounce — commit 0dfb314
+
+The commit is titled Switch 2: note PAL thread starts in the crash trail. It adds runtime thread-start diagnostics, rather than being the original implementation of the port.
+
+Important version qualification: this demonstrates managed CoreCLR on Switch 2, but I would not classify it as proof of .NET 10 CoreCLR. The project uses a separate runtime fork, and the published evidence needs to be checked against its exact SDK and framework pins before claiming .NET 10 compatibility.
+
+The practical answer is therefore:
+
+Managed CoreCLR on Switch 2: yes, demonstrated by this project.
+
+Managed .NET 10 on Switch 2: not established by the evidence I could verify.
+
+Managed .NET 10 on ARM64 Android: yes, a separate RimWorld project demonstrates this.
+
+What makes this particularly valuable
+The runtime fork contains actual Switch 2-specific CoreCLR changes, not just an application wrapper.
+
+For example:
+
+jitinterface.cpp contains Switch 2 JIT instrumentation.
+
+threadsuspend.cpp contains Switch 2 suspension diagnostics.
+
+gc.cpp contains the region-based GC and write-barrier configuration.
+
+codeman.cpp contains the code-manager implementation.
+
+These are exceptionally relevant starting points for Alpha008.
+
+2. ARM64 immutable write barriers and region-based GC
+This is where the distinction between having working JIT publication and having a working CoreCLR runtime becomes particularly important.
+
+How CoreCLR actually implements write barriers
+Microsoft's documentation:
+
+CoreCLR GC write barriers
+
+The important implementation detail is that the ARM64 write barrier is not simply an ordinary static function.
+
+CoreCLR has a WriteBarrierManager that maintains a selected implementation. It copies an appropriate assembly implementation into memory and patches the relevant GC-state values.
+
+For region-based GC, the implementation can use:
+
+A region-to-generation table.
+
+A region shift.
+
+Bitwise region write-barrier operations.
+
+Bytewise region write-barrier operations.
+
+A server-style alternative.
+
+The relevant GC function is:
+
+region_write_barrier_settings()
+
+In the Switch 2 CoreCLR fork, this is present in gc.cpp. It selects the region write-barrier configuration through GCConfig::GetGCWriteBarrier(). 
+
+GitHub
++1
+
+Why immutable executable mappings matter
+The standard implementation assumes that the runtime can update the selected write-barrier implementation.
+
+That creates a mismatch with a design in which executable memory is published through a protected, separate staging buffer.
+
+There are two distinct operations:
+
+Initially constructing and publishing a barrier implementation.
+
+Changing the active implementation after GC state changes.
+
+Supporting the first does not automatically solve the second.
+
+The most relevant upstream investigation I found is:
+
+dotnet/runtime issue #131476
+
+This issue discusses an ARM64/x64 write-barrier failure involving the region-based implementation and concurrent barrier switching.
+
+An especially interesting maintainer observation is that overwriting the barrier while another thread is executing it can leave that thread executing a mixture of two implementations.
+
+This is directly relevant to your concern about immutable code.
+
+However, this issue is not a completed immutable-barrier solution. It documents a concurrency failure and discussion of safer publication approaches. 
+
+GitHub
+
+What I would take from this research
+I would investigate an immutable-generation design rather than trying to reproduce the ordinary mutable-code assumptions.
+
+The design requirements are:
+
+Each barrier implementation has a complete, independently published executable image.
+
+GC state updates do not modify instructions currently executing on another thread.
+
+Switching implementations uses a properly synchronized indirection mechanism.
+
+Old implementations remain available until no executing thread can reference them.
+
+Publication and instruction-cache synchronization follow kaiHEN's documented contract.
+
+This is an architectural direction, not a claim that upstream CoreCLR already implements it.
+
+Development priority: very high. The ounce-the-spire-2 runtime fork is a much better reference than trying to derive all of this from an unmodified .NET checkout.
+
+3. Newer forks and branches: pixelomer/dotnet-runtime and dotnet-switch
+Relevant .NET 10 source
+Two repositories deserve attention, although they solve a different deployment problem from the successful Slay the Spire 2 port.
+
+A. pixelomer/dotnet-runtime
+Repository
+
+This is a public .NET 10 runtime fork advertising:
+
+Horizon support.
+
+NativeAOT.
+
+RyuJIT.
+
+Runtime source-build support.
+
+The repository has an MIT licence. 
+
+GitHub
++1
+
+It is relevant because it demonstrates that CoreCLR and RyuJIT have been adapted for Horizon rather than merely cross-compiled for ordinary Linux ARM64.
+
+However, its existence does not establish successful Switch 2 execution.
+
+B. pixelomer/dotnet-switch
+Repository
+
+This is the accompanying build and integration project.
+
+Its most interesting profiles are:
+
+Profile
+
+Purpose
+
+net10-coreclr
+
+JIT and dynamic IL loading
+
+net10-nativeaot
+
+.NET 10 ahead-of-time compilation
+
+net9-nativeaot
+
+.NET 9 NativeAOT
+
+net9-mono-llvm
+
+Mono interpreter and AOT
+
+The documented build command is:
+
+
+bash
+python3 build.py --profile net10-coreclr --jobs 8
+It pins the runtime source through runtime.lock.json, builds matching managed libraries and creates a separate SDK overlay. 
+
+GitHub
++1
+
+The project also includes a CoreCLR embedding example:
+
+
+bash
+python3 build.py --profile net10-coreclr --example bcl
+The documented output is:
+
+
+text
+artifacts/net10-coreclr/example/coreclr-host-probe.nro
+There are basic and BCL-oriented probe workloads.
+
+This is useful because it gives you a structured way to compare runtime initialization, managed execution and embedding without starting with a full game.
+
+Important qualification
+dotnet-switch targets the original Horizon/Switch integration ecosystem. It is not interchangeable with the Switch 2 kaiHEN/libounce environment.
+
+Its README also explicitly states that much of the project was AI-assisted and that the resulting code was not independently audited beyond running it and confirming expected behaviour. 
+
+GitHub
+
+I would therefore classify it as:
+
+Useful source and build infrastructure.
+
+Useful reference for managed runtime integration.
+
+Not independent evidence of a working Switch 2 .NET 10 port.
+
+Not something to merge wholesale into Alpha008 without reviewing the platform assumptions.
+
+Licensing
+Repository
+
+Licence finding
+
+pixelomer/dotnet-runtime
+
+MIT
+
+pixelomer/dotnet-switch
+
+README contains an AS-IS disclaimer; verify the actual source and third-party licence files before reuse
+
+dotnet-runtime-ounce
+
+Individual runtime source files retain .NET Foundation MIT notices
+
+The important point is that the MIT licensing of upstream CoreCLR does not automatically grant rights to every dependency, binary or game asset in these projects.
+
+4. How ounce-the-spire-2 handles GC, JIT and suspension
+This is probably the most valuable source tree to examine next.
+
+I inspected the actual pinned CoreCLR source rather than relying only on the project's README.
+
+4.1 JIT allocation
+Relevant source:
+
+dotnet-runtime-ounce/src/coreclr/vm/jitinterface.cpp
+
+The important function is:
+
+CEEJitInfo::allocMem()
+
+It obtains the code allocation from:
+
+m_jitManager->allocCode()
+
+It then maintains separate addresses for the executable code and writable buffer:
+
+m_CodeHeader
+
+m_CodeHeaderRW
+
+The code's final entry point is associated with the executable address, while JIT emission can use the writable address.
+
+The runtime subsequently uses:
+
+CEEJitInfo::WriteCodeBytes()
+
+This function uses ExecutableWriterHolder and copies the writable contents into the executable mapping.
+
+Finally:
+
+CEEJitInfo::WriteCode()
+
+publishes the code into the JIT manager's nibble map.
+
+This is a useful architectural separation:
+
+CoreCLR JIT publication path
+RyuJIT
+
+Generated method, metadata and unwind information
+
+Writable buffer
+
+m_CodeHeaderRW
+
+Executable mapping
+
+m_CodeHeader
+
+WriteCodeBytes()
+
+ExecutableWriterHolder and copy
+
+WriteCode()
+
+JIT manager publication
+
+Source references: allocMem, WriteCodeBytes. 
+
+raw.githubusercontent.com
++1
+
+One qualification is important: this source establishes the writable/executable separation and CoreCLR's code publication sequence. It does not, by itself, prove that WriteCodeBytes() invokes kaihenJitPublishRanges directly. That needs to be traced through the platform memory implementation.
+
+That distinction matters for your allocator work.
+
+4.2 Region-based GC
+Relevant function:
+
+region_write_barrier_settings()
+
+Source:
+
+gc.cpp
+
+The fork retains CoreCLR's region-based write-barrier configuration machinery.
+
+This is particularly interesting because the project has already crossed the major initialisation milestone that your Alpha008 has reached.
+
+It is worth comparing the actual compiled runtime configuration, not merely copying the source-level GC options.
+
+4.3 JIT helper and runtime diagnostics
+The fork has custom Switch 2 JIT diagnostics in jitinterface.cpp.
+
+The switch2jit namespace tracks:
+
+Number of compiled methods.
+
+Compilation time.
+
+Main-thread JIT activity.
+
+Startup JIT recording.
+
+Per-thread compilation statistics.
+
+This matters because synchronous JIT compilation can stall a game even when the runtime is otherwise functioning.
+
+The project also has a crash trail that records managed calls, JIT activity and GC events. 
+
+raw.githubusercontent.com
++1
+
+4.4 Runtime suspension
+Relevant source:
+
+threadsuspend.cpp
+
+The relevant functions are:
+
+ThreadSuspend::SuspendEE()
+
+ThreadSuspend::RestartEE()
+
+The fork adds optional crash-trail notifications around suspension and restart.
+
+Importantly, this is not a replacement for CoreCLR's suspension machinery. The normal runtime suspension machinery remains responsible for coordinating managed threads.
+
+RestartEE() also retains the ARM64 process-write-buffer synchronization operation.
+
+This is important for a platform where you cannot treat executable-memory publication, instruction-cache maintenance and thread suspension as interchangeable operations. 
+
+raw.githubusercontent.com
++1
+
+4.5 What is not yet proven
+I would not claim that this fork has solved every immutable write-barrier issue.
+
+In particular, the public source evidence does not establish that:
+
+Its region barrier is permanently immutable.
+
+Every barrier variant is published as a separate immutable executable image.
+
+It uses kaiHEN sparse publication for every CoreCLR JIT allocation.
+
+Its thread suspension is a special mechanism for safely rewriting executing barriers.
+
+These are important questions to answer before adopting the implementation.
+
+My recommendation: obtain the exact 0dfb31460864ebe01dcb3bf4d242aa5153a818ee checkout, build it unchanged, and compare the code-manager and PAL memory paths against Alpha008. That is likely to save substantially more time than experimenting with a new write-barrier implementation independently.
+
+5. Is WaylithCLR publicly available?
+There is a significant distinction between the actual Ludeon runtime and an implementation of its behaviour.
+
+The actual runtime
+I did not establish that Ludeon's custom WaylithCLR source is publicly available.
+
+The public Android project describes the desktop game as using a Ludeon-modified .NET runtime.
+
+It also documents that the desktop runtime contains custom WaylithClr.* compatibility switches.
+
+The Android project does not distribute or rebuild that custom runtime.
+
+Instead, it uses Microsoft's standard .NET 10 CoreCLR and implements compatibility at several layers. 
+
+GitHub
++1
+
+The Android compatibility implementation
+Rimworld Remote Play в steam | Пикабу
+ 
+Port17 — RimWorld 1.7 Android
+
+GitHub repository
+
+MIT licensed source
+Public source, technical documentation, build instructions and development history.
+
+This project is especially valuable because it documents the actual compatibility work required to run RimWorld 1.7 on standard CoreCLR.
+
+It reports simulating 20 WaylithClr.* compatibility switches, using a combination of:
+
+CoreLib changes.
+
+Native CoreCLR binary adjustments.
+
+Managed assembly transformations.
+
+Harmony compatibility changes.
+
+Field-injection emulation.
+
+JIT inlining compatibility handling.
+
+The project explicitly documents the challenge of reproducing WaylithCLR's behaviour rather than simply substituting a stock runtime. 
+
+GitHub
++1
+
+Useful source files
+File
+
+Relevance
+
+hooks/WaylithClr.cs
+
+Runtime compatibility emulation
+
+hooks/FieldInjection.cs
+
+Field-injection compatibility
+
+hooks/StartupHook.cs
+
+Early runtime integration
+
+patch/
+
+Managed assembly transformations
+
+host/patch-coreclr.js
+
+Native runtime adjustments
+
+windowing/PortWindowing.cs
+
+Windowing integration
+
+native/
+
+ARM64 native libraries
+
+The repository has an MIT licence and 341 commits recorded on its main branch. 
+
+GitHub
++1
+
+One particularly valuable finding: the Android port documents that RimWorld 1.7.4998 moved its official runtime to 10.0.15-waylithclr. This gives you a concrete version to investigate when comparing your runtime configuration with the game's actual expectations.
+
+See the version compatibility history.
+
+6. Waylith Android, iOS and ARM64 ports
+The Android project is a substantial reference implementation, not merely a proof-of-concept.
+
+Its runtime architecture
+The Android project uses:
+
+An Android NativeActivity host.
+
+A native ARM64 CoreCLR.
+
+A custom native host library.
+
+coreclr_initialize().
+
+coreclr_execute_assembly().
+
+A managed startup hook.
+
+A native library compatibility layer.
+
+The project explicitly distinguishes the actual Android CoreCLR package from the similarly named Bionic Mono runtime package. 
+
+GitHub
+
+This distinction is worth retaining in your own build system: a library named libcoreclr.so is not, by itself, sufficient evidence that the correct runtime is present.
+
+Native dependency loading
+The Android port implements several native libraries independently:
+
+Component
+
+Implementation
+
+GLFW
+
+Custom GLFW 3.4 subset
+
+Vulkan
+
+Custom Vulkan interception layer
+
+Audio
+
+miniaudio-based implementation
+
+Slang
+
+Android ARM64 compiler build
+
+ImGui
+
+Custom native library
+
+VMA
+
+Native Vulkan memory allocator
+
+FreeType
+
+Native dependency
+
+The source documents libporthost.so, which loads CoreCLR and executes the managed entry assembly.
+
+It also documents the need to load the Android cryptography library through Java's System.load because of Android-specific integration requirements. 
+
+GitHub
++1
+
+Windowing
+This is probably the most useful part for your RimWorld work.
+
+The Android implementation does not attempt to make a desktop GLFW binary magically operate on Android.
+
+Instead, it provides a GLFW-compatible implementation built on NativeActivity.
+
+Its managed integration is particularly interesting:
+
+PortWindowing.dll
+
+PortWindowing.cs
+
+Waylith.Windowing
+
+Native GLFW compatibility functions.
+
+Surface lifecycle notifications.
+
+Window resizing and input translation.
+
+The project documents its transition to the newer Waylith.Windowing API in RimWorld 1.7.5028. 
+
+GitHub
++1
+
+Vulkan
+The Android project reports successful Vulkan-based rendering on actual ARM64 Android devices.
+
+It has also documented differences between GPU vendors, including Mali and Adreno behaviour.
+
+This gives you an existing implementation to study for:
+
+Surface lifecycle.
+
+Vulkan instance and device creation.
+
+Surface recreation.
+
+GPU resource lifetime.
+
+Window-size changes.
+
+Rendering and presentation.
+
+It is not, however, evidence that the same native implementation will work with Horizon's Vulkan environment.
+
+iOS
+I found no reproducible public iOS WaylithCLR or RimWorld 1.7 port that I could verify to the same standard.
+
+I would not assume that the Android implementation can be transplanted to iOS without substantial changes to the host, library-loading and graphics layers.
+
+7. Vulkan surfaces, swapchains and managed windowing on libounce
+The answer is partly yes, and there are useful native reference implementations.
+
+What is already demonstrated
+Native Vulkan implementation
+The Switch 2 development stack provides:
+
+ouncebrew/ounce-devkit
+
+It includes:
+
+libounce, the libnx-compatible platform library.
+
+OunceVK, providing Vulkan, EGL, OpenGL and OpenGL ES.
+
+libkaihen, exposing the homebrew and JIT APIs.
+
+Switch 2 CMake and compiler integration.
+
+The devkit itself is MIT licensed, although individual installed libraries retain their own licences. 
+
+GitHub
++1
+
+Particularly useful Vulkan reference: Eden-NX2
+GitHub: davidkalil10/eden-nx2
+
+This project explicitly documents:
+
+nwindowGetDefault()
+
+vkCreateViSurfaceNN
+
+Vulkan 1.4 through OunceVK.
+
+Swapchain presentation.
+
+Handheld and docked rendering.
+
+Asynchronous presentation.
+
+This is a much more direct reference for Horizon surface creation than an ordinary desktop Vulkan application. 
+
+GitHub
++1
+
+Slay the Spire 2
+The Slay the Spire 2 port also demonstrates a complete graphics integration using Godot and OunceVK.
+
+Its source is particularly useful because it combines a substantial managed application with a native graphics platform layer.
+
+However, I would distinguish the following:
+
+Capability
+
+Evidence
+
+Vulkan on Switch 2
+
+Yes
+
+OunceVK graphics rendering
+
+Yes
+
+Surface creation and presentation in the wider ecosystem
+
+Yes
+
+Managed application using Vulkan graphics
+
+Yes
+
+Independent managed GLFW/Waylith windowing library for libounce
+
+Not established
+
+The important architectural lesson is that your managed windowing layer should not need to own Horizon-specific Vulkan surface creation.
+
+A native platform component can own the surface and swapchain, while the managed side receives lifecycle and input events through a narrow interface.
+
+Application to RimWorld
+The Android port's PortWindowing.dll is a good starting point for the managed abstraction.
+
+I would separate the implementation into:
+
+Native Horizon surface lifecycle.
+
+Native Vulkan instance/device/swapchain ownership.
+
+Managed window and input abstraction.
+
+Managed surface-recreation notifications.
+
+Rendering-thread synchronization.
+
+That separation would allow the same managed windowing layer to be tested against Android and Switch 2 without making the managed game depend directly on platform-specific Vulkan extensions.
+
+8. Other Switch 2 homebrew projects worth studying
+I found several projects beyond Slay the Spire 2 that are relevant, although most are native applications rather than CoreCLR games.
+
+A. PPSSPP-NX2
+PPSSPP Emu als Standalone für die Nintendo Switch - Switch CFW & Homebrew - psXtools.de Community
+ 
+davidkalil10/ppsspp-nx2
+
+JIT publication reference
+ARM64 JIT, OunceVK and kaiHEN integration.
+
+The documented implementation publishes generated ARM64 code ranges through:
+
+ARM64XEmitter::FlushIcacheSections()
+
+It uses:
+
+kaihenJitPublishRanges
+
+This is an excellent example of integrating a dynamic compiler with kaiHEN's staging and publication model. 
+
+GitHub
++1
+
+Licence: the repository identifies itself as a fork of PPSSPP. Check its licence and upstream notices before reusing individual files.
+
+B. Dolphin-NX2
+GitHub: MegaCadeDev/dolphin-nx2
+
+This is an especially useful JIT porting investigation.
+
+Its documentation describes:
+
+ARM64 JIT adaptation.
+
+Separate writable and executable mappings.
+
+Sparse publication through kaiHEN.
+
+Code-cache limitations.
+
+Cross-thread instruction-cache synchronization.
+
+It explicitly identifies a problem with the original Switch JIT implementation: code written to the staging buffer after the initial executable transition does not automatically reach the executable mapping.
+
+Its porting notes describe adapting:
+
+Arm64Emitter::FlushIcacheSection()
+
+to call a platform publication function. 
+
+GitHub
+
+Hardware qualification
+The documentation explicitly identifies its Switch 2 build as untested on hardware at the time of its research snapshot. Do not treat its successful compilation as proof of working Dolphin gameplay.
+
+The upstream Dolphin project is GPL-2.0-or-later; review the fork's actual modifications and notices.
+
+C. RetroArch-S2
+GitHub: NerdsMcGee/retroarch-s2
+
+This is valuable because it contains multiple emulator JIT implementations using the same publication infrastructure.
+
+The documented cores include:
+
+PCSX-ReARMed.
+
+PicoDrive.
+
+Flycast.
+
+Mupen64Plus-Next.
+
+ParaLLEl-RSP.
+
+Its documentation highlights the importance of publishing complete cache lines, publishing every modification and invalidating instruction caches on threads that will execute the generated code. 
+
+GitHub
++1
+
+This is useful for comparing different JIT architectures against kaiHEN.
+
+D. Mono-NX
+GitHub: exelix11/mono-nx
+
+This project is worth investigating separately from CoreCLR.
+
+It provides a Mono runtime port for Switch homebrew and supports .NET 9 applications through the Mono interpreter.
+
+Documented capabilities include:
+
+Managed assemblies loaded from DLL/EXE files.
+
+P/Invoke for statically linked native libraries.
+
+Threads and async.
+
+Filesystem operations.
+
+HTTP support.
+
+Mono AOT.
+
+It also includes examples of C# applications with SDL and ImGui. 
+
+GitHub
++1
+
+Licence: MIT according to its published distribution listing.
+
+It is not a CoreCLR solution, but it is useful for comparing managed application hosting and native integration.
+
+E. PKForge-Switch2
+GitHub: silver115/PKForge-Switch2
+
+This project is a useful example of a substantial managed application running through Mono-NX.
+
+Its README credits:
+
+Mono-NX.
+
+kaiHEN.
+
+libounce.
+
+OunceVK.
+
+SkiaSharp.
+
+It is GPL-3.0. 
+
+GitHub
+
+It demonstrates that relatively sophisticated C# application functionality can be brought to Switch 2 without requiring CoreCLR.
+
+F. Dr. Mario Mania NX
+GitHub: delsonazevedo/drmariomania_nx
+
+This is a particularly interesting alternative.
+
+The project concerns a Godot C# game and uses NativeAOT to compile the managed game code into a native shared library, rather than attempting to port the complete CoreCLR JIT.
+
+That is relevant to a potential fallback for fixed RimWorld components, but not a replacement for RimWorld's dynamically loaded mod ecosystem. 
+
+GitHubHelp
+
+G. Other projects
+There are also:
+
+Eden-NX2 — Vulkan and ARM64 JIT reference.
+
+melonDS-NX2 — a real Switch 2 emulator port with documented console testing.
+
+Trishula — a native static-recompilation-based game port.
+
+CS2SX — a C#-to-C transpiler for homebrew.
+
+These are not equivalent to managed CoreCLR game execution, but they broaden the pool of native platform implementations worth examining.
+
+Answer to the overlooked-project question
+I found one particularly significant managed CoreCLR game port: Slay the Spire 2.
+
+I also found substantial Mono, NativeAOT and native game-porting projects.
+
+I did not find another independently documented desktop game port on Switch 2 using managed CoreCLR that I could verify to the same standard as Slay the Spire 2.
+
+9. Is there a licensed bounded CoreCLR JIT allocator compatible with kaiHEN?
+This requires separating two things that are easily confused:
+
+A bounded allocator for CoreCLR's generated code.
+
+A publication backend that transfers generated code into kaiHEN's executable mappings.
+
+CoreCLR already has substantial machinery for the first.
+
+Upstream CoreCLR executable-memory allocator
+Relevant source:
+
+CoreCLR PAL virtual memory implementation
+
+The source includes:
+
+ExecutableMemoryAllocator::Initialize()
+
+ExecutableMemoryAllocator::TryReserveInitialMemory()
+
+ReserveMemoryFromExecutableAllocator()
+
+It reserves address space near CoreCLR for executable code.
+
+The implementation specifically considers ARM64's relative-addressing requirements and attempts to find a suitable region near the runtime.
+
+Its normal reservation strategy targets a region within a 2 GB distance from CoreCLR. 
+
+GitHub
+
+This is relevant because CoreCLR has existing machinery for:
+
+Bounded address-space reservation.
+
+Code heaps.
+
+Relative jump-stub constraints.
+
+Separate code allocation and publication.
+
+Code-manager range allocation
+Another important source is:
+
+LoaderCodeHeap::CreateCodeHeap()
+
+The code manager uses:
+
+ExecutableAllocator::Instance()->ReserveWithinRange()
+
+when a constrained address range is requested.
+
+This is worth studying before designing a new allocator. 
+
+GitHub
+
+The actual limitation
+These facilities do not automatically implement kaiHEN's exact-range publication contract.
+
+The kaiHEN documentation describes a different memory model:
+
+kaiHEN executable-memory model
+
+CoreCLR writable staging buffer
+
+JIT-generated instructions
+
+kaihenJitPublishRanges
+
+RO-mediated executable mapping
+
+Protected RX mapping
+
+The writable staging buffer is not a directly writable alias of the executable mapping.
+
+The kaiHEN API documents:
+
+jitCreate()
+
+jitGetRwAddr()
+
+jitTransitionToWritable()
+
+jitTransitionToExecutable()
+
+jitClose()
+
+kaihenJitPublishRanges()
+
+The sparse publication interface allows multiple modified ranges to be coalesced into one request. The executable mapping remains protected. 
+
+GitHub
++1
+
+What I would reuse
+My recommendation is to retain CoreCLR's existing code-manager and code-heap concepts, while implementing a platform-specific executable-memory backend.
+
+The relevant integration points are:
+
+Component
+
+Existing implementation
+
+Required investigation
+
+JIT memory request
+
+CEEJitInfo::allocMem()
+
+Preserve CoreCLR's allocation semantics
+
+Code heap
+
+LoaderCodeHeap
+
+Restrict allocation to suitable JIT regions
+
+Writable staging
+
+m_CodeHeaderRW
+
+Map to kaiHEN's staging memory
+
+Executable address
+
+m_CodeHeader
+
+Map to kaiHEN's RX address
+
+Publication
+
+CEEJitInfo::WriteCodeBytes()
+
+Integrate supported range publication
+
+Instruction cache
+
+ClrFlushInstructionCache()
+
+Verify per-thread synchronization
+
+Code metadata
+
+JIT manager
+
+Preserve unwind and GC metadata
+
+Licence assessment
+CoreCLR PAL and code-manager implementation: MIT.
+
+dotnet-runtime-ounce: .NET Foundation MIT source notices.
+
+libounce: ISC.
+
+ounce-devkit: MIT packaging repository.
+
+kaiHEN: GPL-2.0 repository; check the specific library and linking implications.
+
+I did not establish the existence of a separately published, licensed allocator that already combines all three requirements:
+
+CoreCLR-compatible bounded allocation.
+
+kaiHEN staging and exact-range publication.
+
+Correct CoreCLR code-manager, GC and unwind metadata integration.
+
+Therefore, I would not describe an existing allocator as a drop-in solution.
+
+The best reusable starting point is the MIT-licensed CoreCLR code manager, combined with a separately implemented kaiHEN publication backend.
+
+That is a much smaller conceptual change than replacing CoreCLR's entire JIT memory subsystem.
+
+10. The remaining WaylithCLR integration questions
+There is one important detail in the Android research that deserves separate attention.
+
+RimWorld's custom runtime is not just a collection of ordinary GC or JIT optimisations.
+
+The Android project documents runtime additions including:
+
+WaylithClr.GetDefinitionHandle(MethodBase)
+
+MethodBodyTransformer
+
+MethodBodyUpdater
+
+LaxPrivateFieldNames
+
+LaxILStack
+
+LaxRetInTry
+
+AllowInitOnlyStaticWrites
+
+Some of these affect the native runtime; others affect CoreLib and managed code.
+
+The Android implementation uses a combination of compatibility shims, managed transformations and native patches. It does not simply provide a substitute implementation of every custom runtime method. 
+
+GitHub
++2
+
+Relevance to your native QCall implementation
+I would divide the missing functionality into three categories:
+
+Category
+
+Recommended reference
+
+CoreLib internal calls and runtime helpers
+
+Android port's CoreLib compatibility work
+
+Waylith-specific method transformation
+
+hooks/WaylithClr.cs and Harmony compatibility
+
+Native platform dependencies
+
+Android host/, native/ and windowing/
+
+I did not find evidence that the Android project provides a reusable, complete WaylithCLR QCall implementation.
+
+This is an important limitation: it is an excellent behavioural reference, but not a drop-in replacement for Ludeon's runtime.
+
+11. Recommended development priorities
+Here is how I would rank the findings by potential development time saved.
+
+Ranking is based on relevance to your current Alpha008 milestone, not repository popularity.
+
+1. Slay the Spire 2 CoreCLR fork
+
+Very high
+Runtime source
+
+Pinned commit
+
+This is the closest existing implementation to your target. It provides a real Switch 2 CoreCLR application, code-manager modifications, GC implementation and suspension diagnostics.
+
+Potential saving: substantial runtime integration and debugging work.
+
+2. RimWorld Android Port17
+
+Very high
+Source
+
+Technical documentation
+
+This is the closest match to the actual game. It already addresses .NET 10 compatibility, WaylithCLR behaviour, native dependencies, ARM64 Vulkan and managed windowing.
+
+Potential saving: substantial game compatibility and platform abstraction work.
+
+3. kaiHEN JIT publication and PPSSPP-NX2
+
+Very high
+kaiHEN JIT documentation
+
+PPSSPP-NX2
+
+These provide a working reference for executable publication under the actual Switch 2 memory policy.
+
+Potential saving: substantial executable-memory integration and cache-coherency work.
+
+4. CoreCLR upstream code manager
+
+High
+codeman.cpp
+
+virtual.cpp
+
+Existing bounded allocation and code-heap machinery should be reused rather than replaced unnecessarily.
+
+Potential saving: avoids designing a new JIT allocation architecture.
+
+5. OunceVK and Eden-NX2
+
+High
+Eden-NX2
+
+ounce-devkit
+
+These are the strongest references for Horizon Vulkan integration.
+
+Potential saving: significant native graphics and surface integration work.
+
+6. pixelomer/dotnet-switch
+
+Medium
+Build integration
+
+Runtime fork
+
+Useful .NET 10 Horizon build infrastructure, but the original Switch platform assumptions must be evaluated against Switch 2.
+
+7. Mono-NX and other managed projects
+
+Medium
+Mono-NX
+
+PKForge-Switch2
+
+Useful for managed application hosting and native integration, but not direct CoreCLR replacements.
+
+12. Suggested investigation sequence for Alpha008
+I would avoid making several architectural changes simultaneously.
+
+The following sequence would give you the most useful information with the least unnecessary rework.
+
+Phase A — Establish the working CoreCLR baseline
+Reproduce the Slay the Spire 2 runtime fork at its pinned commit.
+
+Record its exact SDK, runtime configuration and GC configuration.
+
+Compare its GCHeap::Initialize() path against Alpha008.
+
+Identify the exact implementation of StompWriteBarrier.
+
+Trace how the ARM64 write-barrier code obtains writable and executable addresses.
+
+Verify whether the implementation uses mutable publication or independent immutable images.
+
+The most important comparison is not the number of files modified. It is the actual memory lifecycle of the write barrier.
+
+Phase B — Isolate executable publication
+Compare these functions:
+
+CEEJitInfo::allocMem()
+
+CEEJitInfo::WriteCodeBytes()
+
+CEEJitInfo::WriteCode()
+
+LoaderCodeHeap::CreateCodeHeap()
+
+ExecutableMemoryAllocator::TryReserveInitialMemory()
+
+Then establish whether the Switch 2 implementation uses a single allocation for the complete CoreCLR code heap or multiple kaiHEN mappings.
+
+Pay particular attention to:
+
+Address-range constraints.
+
+Staging-buffer capacity.
+
+Allocation fragmentation.
+
+Publication granularity.
+
+Instruction-cache synchronization.
+
+Code lifetime and reclamation.
+
+Do not assume that a successful initial JIT compilation establishes that subsequent code publication and reclamation are correct.
+
+Phase C — Isolate the write barrier
+Use the actual CoreCLR region-based implementation as the reference.
+
+The essential test is whether normal managed reference assignments remain correct across collections and changes in GC state.
+
+I would specifically test:
+
+Object field assignments.
+
+Reference-array assignments.
+
+Old-to-young references.
+
+Region transitions.
+
+Collection during heavy managed allocation.
+
+Concurrent GC.
+
+Runtime suspension and restart.
+
+Keep the executable-memory policy unchanged during these tests. That will help distinguish GC correctness from publication problems.
+
+Phase D — Bring in RimWorld compatibility
+Use the Android port to build a compatibility inventory.
+
+In particular, separate:
+
+CoreLib requirements.
+
+Custom WaylithCLR methods.
+
+Custom runtime configuration switches.
+
+Native library dependencies.
+
+Windowing and input.
+
+Vulkan rendering.
+
+Slang compilation.
+
+This prevents you from accidentally treating every RimWorld compatibility failure as a CoreCLR runtime failure.
+
+13. Source and licence reference index
+For convenience, these are the most useful starting URLs in one place.
+
+Project/source
+
+Primary relevance
+
+Licence finding
+
+ounce-the-spire-2
+
+Working CoreCLR Switch 2 game
+
+No explicit root licence established
+
+dotnet-runtime-ounce
+
+Switch 2 CoreCLR source
+
+MIT source notices
+
+Pinned runtime commit
+
+Reproducible runtime revision
+
+MIT
+
+pixelomer/dotnet-runtime
+
+.NET 10 Horizon CoreCLR
+
+MIT
+
+pixelomer/dotnet-switch
+
+.NET 10 build orchestration
+
+Verify individual files and dependencies
+
+rimworld-android-port
+
+Waylith compatibility and Android ARM64
+
+MIT
+
+kaiHEN
+
+JIT publication
+
+GPL-2.0 repository
+
+ounce-devkit
+
+Switch 2 development stack
+
+MIT repository
+
+libounce
+
+Platform library
+
+ISC
+
+PPSSPP-NX2
+
+ARM64 JIT publication
+
+Upstream PPSSPP licensing
+
+Dolphin-NX2
+
+JIT and executable publication
+
+GPL-2.0-or-later upstream
+
+RetroArch-S2
+
+Multiple JIT implementations
+
+Review repository and core-specific licences
+
+Eden-NX2
+
+Vulkan and ARM64 integration
+
+GPL-3.0
+
+Mono-NX
+
+Managed application hosting
+
+MIT
+
+The exact reproducible pins for the most important CoreCLR Switch 2 project are:
+
+
+text
+ounce-devkit:
+5e957599bd498643d82e5470aec80da67a12685d
+
+godot-ounce:
+e56ba711de7ee3c1c7b2daebd4552da03ebe64cb
+
+dotnet-runtime-ounce:
+0dfb31460864ebe01dcb3bf4d242aa5153a818ee
+
+libounce:
+086e0be5db43ac5aed79f0c1e359f823286ee82c
+Source: Slay the Spire 2 setup script. 
+
+GitHub
+
+Final assessment
+Three findings change the direction of this investigation.
+
+First: CoreCLR has already been demonstrated running an actual managed desktop game on Switch 2. You no longer need to establish the entire feasibility of managed execution independently.
+
+Second: the Android RimWorld 1.7 port provides a substantial amount of the game-specific compatibility work that would otherwise need to be rediscovered. Its MIT-licensed source is particularly valuable.
+
+Third: CoreCLR already has bounded code allocation and separate writable/executable code-management machinery. The missing integration is not necessarily a completely new allocator. It is proving that those facilities can be connected correctly to kaiHEN's publication contract.
+
+The one issue I would not assume solved is immutable region-based ARM64 write-barrier publication. The successful Slay the Spire 2 port is evidence that its particular GC/JIT configuration works, but it is not proof that it uses the immutable-barrier architecture you are investigating.
+
+My strongest recommendation is to treat dotnet-runtime-ounce as your primary experimental baseline, Port17 as your RimWorld compatibility reference, and PPSSPP-NX2 as your kaiHEN publication reference. Keep the GC barrier and executable allocator as separate investigations until both have independently passed hardware tests.
+
+That combination offers the clearest route from Alpha008's current initialization milestone to a functioning RimWorld 1.7 runtime without compromising the platform's executable-memory protections.
