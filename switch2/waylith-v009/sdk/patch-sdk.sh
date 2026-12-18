@@ -4,7 +4,8 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 src=/tmp/waylith-libounce-source
 git clone --depth 1 --branch 20261127 https://github.com/ouncebrew/libounce.git "$src"
-test "$(git -C "$src" rev-parse 'HEAD^{tree}')" = 00c83479fa023404d71736eaa9afe95fbfc303e8
+test "$(git -C "$src" rev-parse HEAD)" = 00c83479fa023404d71736eaa9afe95fbfc303e8
+test "$(git -C "$src" rev-parse 'HEAD^{tree}')" = 9b57af9dcbfcb2c2b80b17bf0fa6de41cd07eb57
 cd "$src/nx"
 cat "$here/offset_read.inc" >> source/runtime/devices/fs_dev.c
 git diff --check
