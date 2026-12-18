@@ -29,7 +29,7 @@ jobs:
           cp switch2/waylith-v009/include/fixture_manifest.h switch2/waylith-v008/include/fixture_manifest.h
           python3 switch2/waylith-alpha002/generate_mapper.py
           dotnet build switch2/waylith-alpha004/fixture/Answer.csproj -c Release -o answer-host
-          status=0; dotnet answer-host/WaylithAlpha005Answer.dll || status=$?
+          status=0; dotnet answer-host/WaylithAlpha004Answer.dll || status=$?
           echo "HOST ONLY original Answer exit=$status" | tee fixture-dist/HOST-ONLY-answer.txt
           test "$status" = 42
       - name: Download verified prior runtime data inputs
