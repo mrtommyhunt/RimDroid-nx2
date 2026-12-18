@@ -29,4 +29,4 @@ once('auto* all=static_cast<unsigned char*>(malloc(WAYLITH_FIXTURE_SIZE));','aut
 once('ssize_t got=rdFsdevPreadOwned(fd,all,WAYLITH_FIXTURE_SIZE,0);','ssize_t got=rdFsdevPreadOwned(fd,all,bytes,0);')
 once('if(got!=(ssize_t)WAYLITH_FIXTURE_SIZE||hashBytes(all,WAYLITH_FIXTURE_SIZE)!=WAYLITH_FIXTURE_FNV||!validPe(all,WAYLITH_FIXTURE_SIZE)){','''if(got!=(ssize_t)bytes||!validPe(all,bytes)||
     !((bytes==WAYLITH_FIXTURE_SIZE&&hashBytes(all,bytes)==WAYLITH_FIXTURE_FNV)||alphaKnownRuntime(all,bytes))){''')
-(here/"source/generated_mapping.cpp").write_text(s+"\n"+(here/"source/runtime_snapshot.inc").read_text())
+(here/"source/generated_mapping.inc").write_text(s+"\n"+(here/"source/runtime_snapshot.inc").read_text())

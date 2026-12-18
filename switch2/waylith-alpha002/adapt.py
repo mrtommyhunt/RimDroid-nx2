@@ -5,7 +5,7 @@ import sys, subprocess, shutil
 r=Path(sys.argv[1]);here=Path(__file__).resolve().parent
 subprocess.check_call([sys.executable,str(here.parent/"waylith-alpha001/adapt.py"),str(r)])
 p=r/"src/coreclr/pal/src/map/libnx/mapping.cpp"
-shutil.copyfile(here/"source/generated_mapping.cpp",p)
+shutil.copyfile(here/"source/generated_mapping.inc",p)
 p=r/"src/coreclr/pal/tests/libnx/host/main.cpp"
 shutil.copyfile(here/"source/alpha_journal.h",p.parent/"alpha_journal.h")
 shutil.copyfile(here/"source/gc_prereq.h",p.parent/"gc_prereq.h")

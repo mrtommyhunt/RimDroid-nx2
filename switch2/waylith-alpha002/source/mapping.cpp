@@ -1,1 +1,1 @@
-#include "generated_mapping.cpp"
+#include "generated_mapping.inc"
