@@ -1,0 +1,314 @@
+
+----- Boot: Waylith alpha009 timestamp=1797635254 -----
+ALPHA BEGIN: linked CoreCLR alpha preflight
+
+----- Boot: Waylith alpha009 linked CoreCLR preflight -----
+ALPHA STAGE: WaylithPalSmoke
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+ALPHA STAGE: WaylithThreadSmoke
+Main stack bounds: PASS low=0x7c441b000 high=0x7c452b000 local=0x7c4527fd7
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0xbd7afa000 high=0xbd7cf9fd0 local=0xbd7cf9f17
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+PAL threading diagnostic: PASS (native only)
+ALPHA STAGE: WaylithFileSmoke
+Owned assembly fixture: sdmc:/switch/waylith-alpha009-fixtures/WaylithFixture.dll bytes=10752
+Unapproved path rejected: PASS
+Unaligned offset rejected: PASS
+Beyond EOF rejected: PASS
+Zero size rejected: PASS
+Private assembly data snapshot: PASS
+Read-only mapped permissions: PASS
+Original DLL checksum and PE header: PASS
+Zero final page padding: PASS
+Read-only same-permission check: PASS
+Writable promotion rejected: PASS
+Executable promotion rejected: PASS
+Writable alias rejected: PASS
+Partial unmap rejected: PASS
+Exact offset snapshot: PASS
+Offset bytes and padding: PASS
+Offset whole unmap: PASS
+Assembly unchanged after rejected operations: PASS
+Assembly whole unmap: PASS
+PAL assembly snapshot: PASS (data only)
+ALPHA STAGE: WaylithDescriptorSmoke
+Original descriptor open: PASS
+Descriptor duplicate: PASS
+Set shared cursor: PASS
+Driver offset read: PASS
+Original and duplicate cursor unchanged: PASS
+Original descriptor close: PASS
+Descriptor write mapping rejected: PASS
+Descriptor executable mapping rejected: PASS
+Unaligned descriptor mapping rejected: PASS
+PAL NativeMap FILE_MAP_READ flags: PASS
+Duplicate cursor still unchanged: PASS
+PAL exact descriptor offset mapping: PASS
+Duplicate close: PASS
+Read-only view after descriptor closed: PASS
+Descriptor view zero padding: PASS
+Descriptor writable alias rejected: PASS
+Descriptor RX promotion rejected: PASS
+Descriptor offset bytes after close: PASS
+Descriptor whole unmap: PASS
+Offset whole unmap: PASS
+ALPHA STAGE: WaylithSyncSmoke
+Owned data page RW->NONE rc=0x0
+Owned data page no-access query: PASS
+Owned data page RW restored: PASS
+One-shot immutable RX image mapped: PASS
+Published RX writable alias rejected: PASS
+Published RX rewrite rejected: PASS
+Cross-core native reader joined: PASS
+Publisher core=0 reader core=1 native returned=42
+RX image unmapped only after reader join: PASS
+Publisher affinity restored: PASS
+PAL descriptor=0 native sync=0 (not managed)
+PAL diagnostic result=0; CORECLR BLOCKED: general descriptor semantics, GC suspension and JIT not implemented. No managed code executed.
+ALPHA STAGE: source-built runtime snapshot
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/System.Private.CoreLib.dll (5167104 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/Probe.dll (4608 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built CoreCLR files mapped: PASS (data only, NOT assembly load)
+ALPHA STAGE: GC owned thread prerequisite
+CoreCLR actual PAL initialization hints: 0x32=1 0x33=1
+Owned worker create: 0
+GC checkpoint: before owned worker pause
+Owned worker pause rc=0x0 context rc=0x0 resume rc=0x0
+Context PC=0x887b510 SP=0xc3395ef40; paused counter stable=1 resumed counter advanced=1
+Owned pause/context/resume/join prerequisite: PASS (native only; NOT runtime GC)
+ALPHA STAGE: owned game input preflight (read-only)
+Game input Version.txt: PASS (bytes=18)
+Game input RimWorld.dll: PASS (bytes=298496)
+Game input RimWorld.runtimeconfig.json: PASS (bytes=2172)
+Game input RimWorld.deps.json: PASS (bytes=80859)
+Game input Assets.zip: PASS (bytes=255683410)
+Game input header/presence check: PASS; no assembly loaded, no assets extracted.
+ALPHA STAGE: runtime gate: GC suspension, dynamic JIT, managed loader and engine integration not verified
+GAME BOOT BLOCKED: no managed/game execution. No game files changed.
+ALPHA STAGE: actual registry rendezvous
+Runtime registry duplicate refcount and foreign removal rejection: PASS
+Registry checkpoint: actual LibnxPauseRegisteredThread -> FlushProcessWriteBuffers -> resume
+Registry held worker stable=1 resumed advanced=1 context valid=1
+Registry checkpoint: rendezvous over both runnable workers
+Actual runtime registry pause/rendezvous/resume/refcounts/teardown: PASS (native only)
+ALPHA STAGE: exact native JIT staging
+SDK JIT create rc=0x0 backend=0
+Exact staged publication #1=0 #2=0 untouched neighbor=1 overwrite/bounds rejected=1
+JIT reader checkpoint: known ARM64 code, reader core=1; publication during lease rejected=1
+Staged RX returned 42,43 expected 42,43; reader joined before close
+Exact range staged native JIT publication: PASS (NOT CoreCLR JIT)
+ALPHA STAGE: awaiting user opt-in for guarded coreclr_initialize
+ALPHA STAGE: entering guarded coreclr_initialize; general executable allocation remains blocked
+ALPHA STAGE: GCWriteBarrier=3 requested; workstation GC, no barrier copy, guard retained
+ALPHA STAGE: host property conversion
+ALPHA STAGE: host PAL initialization
+StackReservation size=1073741824 result=0xc05c40000
+StackReservation size=135168 result=0xbf91de000
+StackReservation size=1576960 result=0xbf409a000
+ALPHA STAGE: host CreateObject
+ALPHA STAGE: host Start / EEStartup
+ALPHA STAGE: EE executable allocator
+ALPHA STAGE: ExecutableAllocator: upstream double mapper unavailable; reservation-only fallback, executable guards remain armed
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc05c50000
+VirtualProtect address=0xc05c50000 size=4096 protect=20 result=0 error=50
+ALPHA STAGE: PASS: reserve-only PAL hint, RW data, RX rejected, release
+ALPHA STAGE: EE thread infrastructure
+ALPHA STAGE: EE call-counting stub configuration
+ALPHA STAGE: actual CallCountingStub generator: begin isolated 16 KiB RX / 16 KiB RW publication
+ALPHA STAGE: actual CallCountingStub generator image PASS; no thunk invoked or retained
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE thread manager
+ALPHA STAGE: EE thread manager: immutable upstream write-barrier mode
+ALPHA STAGE: EE static barrier selection PASS (RX only; not GC semantics)
+ALPHA STAGE: EE thread manager: stack guarantee / thread store
+ALPHA STAGE: EE thread manager returned PASS
+ALPHA STAGE: EE stack cookie: dedicated non-executable page
+ALPHA STAGE: GS cookie page: query rc=0x0 type=0x9 perm=0x3 attr=0x0
+ALPHA STAGE: GS cookie page RW->R rc=0x0; read-only readback=PASS
+ALPHA STAGE: EE stack cookie initialized and sealed RO PASS
+ALPHA STAGE: EE stub precode
+ALPHA STAGE: actual StubPrecode generator: begin isolated 16 KiB RX / 16 KiB RW publication
+ALPHA STAGE: actual StubPrecode generator image PASS; no thunk invoked or retained
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE FixupPrecode configuration (address-dependent data generator not tested)
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE GC initialization
+NATIVE: GCReserve size=65536 align=65536 flags=0 node=65535
+NATIVE: GCReserve result=0xc05c50000 size=65536 pool=536870912 committed=0 reserved=65536 svc=0 poisoned=0
+ALPHA STAGE: EE SystemDomain attach
+ALPHA STAGE: SystemDomain Attach: PrecodeStubManager
+ALPHA STAGE: SystemDomain Attach: JumpStubStubManager
+ALPHA STAGE: SystemDomain Attach: RangeSectionStubManager
+ALPHA STAGE: SystemDomain Attach: ILStubManager
+ALPHA STAGE: SystemDomain Attach: InteropDispatchStubManager
+ALPHA STAGE: SystemDomain Attach: StubLinkStubManager
+ALPHA STAGE: SystemDomain Attach: TailCallStubManager
+ALPHA STAGE: SystemDomain Attach: CallCountingStubManager
+ALPHA STAGE: SystemDomain Attach: locks
+ALPHA STAGE: SystemDomain Attach: placement construction / GlobalLoaderAllocator Init
+ALPHA STAGE: LoaderAllocator Init: reserve combined heaps
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc05c70000
+ALPHA STAGE: LoaderAllocator Init: combined reserve returned
+ALPHA STAGE: LoaderAllocator Init: IL stub cache
+ALPHA STAGE: SystemDomain Attach: AppDomain Create
+ALPHA STAGE: AppDomain Create: allocation
+ALPHA STAGE: AppDomain Create: Init
+ALPHA STAGE: AppDomain Init: locks
+ALPHA STAGE: AppDomain Init: assembly cache
+ALPHA STAGE: AppDomain Init: global handle store
+ALPHA STAGE: AppDomain Init: type ID map
+ALPHA STAGE: AppDomain Init: virtual call stub manager
+ALPHA STAGE: LoaderAllocator: allocate virtual call stub manager
+ALPHA STAGE: LoaderAllocator: initialize virtual call stub manager
+ALPHA STAGE: VirtualCallStubManager Init: reserve indirection/cache heaps
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc05c90000
+ALPHA STAGE: AppDomain Init: returned
+ALPHA STAGE: AppDomain Create: default binder
+ALPHA STAGE: AppDomain Create: publish
+ALPHA STAGE: SystemDomain Attach: ReJitManager InitStatic
+ALPHA STAGE: EE SystemDomain Attach returned
+ALPHA STAGE: EE COMDelegate Init
+ALPHA STAGE: EE ExecutionManager Init
+ALPHA STAGE: EE JIT host
+ALPHA STAGE: EE JitHost Init returned
+ALPHA STAGE: EE JIT allocation helpers
+ALPHA STAGE: EE JIT write barrier helpers
+ALPHA STAGE: EE GC heap initialize
+NATIVE: GCReserve size=536870912 align=8192 flags=0 node=65535
+NATIVE: GCReserve result=0xc05ca2000 size=536870912 pool=536870912 committed=4096 reserved=537067520 svc=0 poisoned=0
+NATIVE: GCReserve size=541976 align=0 flags=0 node=65535
+NATIVE: GCReserve result=0xc25ca3000 size=544768 pool=536870912 committed=4096 reserved=537612288 svc=0 poisoned=0
+ALPHA STAGE: GC set_region_gen_num: before ephemeral stomp
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=1 suspended=1 copy=0 atomics=0 ephemeral=[0xc08400000,0xc08800000) card=0x0 heapLow=0x0 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: GC set_region_gen_num: ephemeral stomp returned
+ALPHA STAGE: GC set_region_gen_num: before ephemeral stomp
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=1 suspended=1 copy=0 atomics=0 ephemeral=[0xc08400000,0xc08c00000) card=0x0 heapLow=0x0 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: GC set_region_gen_num: ephemeral stomp returned
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=2 suspended=1 copy=0 atomics=0 ephemeral=[0xc08400000,0xc08c00000) card=0xc24497040 heapLow=0xc06000000 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: EE GC classic write-barrier initialization; no code patch
+ALPHA STAGE: EE GC heap Initialize returned PASS (not managed execution)
+ALPHA STAGE: EE exception handling
+StackReservation size=1576960 result=0xbe42ac000
+ALPHA STAGE: EE GC fully initialized
+CreateFile path=sdmc:/switch/System.Private.CoreLib.dll result=0xffffffffffffffff error=2
+CreateFile path=/switch/waylith-alpha002-runtime/System.Private.CoreLib.dll result=0x5c error=0
+NATIVE: PAL reserve hint=1 bytes=524288 align=65536 result=0xc25d30000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc25dc0000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc25de0000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc25e00000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0xc25e20000
+ALPHA STAGE: BLOCKED: ExecutableAllocator::Commit executable
+NATIVE: abort code=0
+NATIVE: NativeFrame 0 return=8005868
+NATIVE: NativeFrame 1 return=81b5914
+NATIVE: NativeFrame 2 return=81abc68
+NATIVE: NativeFrame 3 return=81abd78
+NATIVE: NativeFrame 4 return=81ac1ec
+NATIVE: NativeFrame 5 return=80809c0
+NATIVE: NativeFrame 6 return=82f0d48
+NATIVE: NativeFrame 7 return=82f2df4
+NATIVE: NativeFrame 8 return=82f3034
+NATIVE: NativeFrame 9 return=82fdd84
+NATIVE: NativeFrame 10 return=82ff0e4
+NATIVE: NativeFrame 11 return=82880d4
+NATIVE: NativeFrame 12 return=82883c0
+NATIVE: NativeFrame 13 return=8288854
+NATIVE: NativeFrame 14 return=82890a4
+NATIVE: NativeFrame 15 return=8289740
+NATIVE: NativeFrame 16 return=8289e0c
+NATIVE: NativeFrame 17 return=828a054
+NATIVE: NativeFrame 18 return=826715c
+NATIVE: NativeFrame 19 return=8258cf0
+NATIVE: NativeFrame 20 return=8259454
+NATIVE: NativeFrame 21 return=819da0c
+NATIVE: NativeFrame 22 return=819df0c
+NATIVE: NativeFrame 23 return=819e12c
+NATIVE: NativeFrame 24 return=801a7d4
+NATIVE: NativeFrame 25 return=8005e6c
+NATIVE: NativeFrame 26 return=80033fc
+NATIVE: NativeFrame 27 return=8005870
+NATIVE: NativeFrame 28 return=7c4403220
+NATIVE: NativeFrame 29 return=7c4402a88
+NATIVE: NativeFrame 30 return=7c44003f8
+NATIVE: NativeFrame 31 return=7c4400160
+NATIVE: _exit code=1
+NATIVE: NativeFrame 0 return=80058c0
+NATIVE: NativeFrame 1 return=88b0ab8
+NATIVE: NativeFrame 2 return=800586c
+NATIVE: NativeFrame 3 return=81b5914
+NATIVE: NativeFrame 4 return=81abc68
+NATIVE: NativeFrame 5 return=81abd78
+NATIVE: NativeFrame 6 return=81ac1ec
+NATIVE: NativeFrame 7 return=80809c0
+NATIVE: NativeFrame 8 return=82f0d48
+NATIVE: NativeFrame 9 return=82f2df4
+NATIVE: NativeFrame 10 return=82f3034
+NATIVE: NativeFrame 11 return=82fdd84
+NATIVE: NativeFrame 12 return=82ff0e4
+NATIVE: NativeFrame 13 return=82880d4
+NATIVE: NativeFrame 14 return=82883c0
+NATIVE: NativeFrame 15 return=8288854
+NATIVE: NativeFrame 16 return=82890a4
+NATIVE: NativeFrame 17 return=8289740
+NATIVE: NativeFrame 18 return=8289e0c
+NATIVE: NativeFrame 19 return=828a054
+NATIVE: NativeFrame 20 return=826715c
+NATIVE: NativeFrame 21 return=8258cf0
+NATIVE: NativeFrame 22 return=8259454
+NATIVE: NativeFrame 23 return=819da0c
+NATIVE: NativeFrame 24 return=819df0c
+NATIVE: NativeFrame 25 return=819e12c
+NATIVE: NativeFrame 26 return=801a7d4
+NATIVE: NativeFrame 27 return=8005e6c
+NATIVE: NativeFrame 28 return=80033fc
+NATIVE: NativeFrame 29 return=8005870
+NATIVE: NativeFrame 30 return=7c4403220
+NATIVE: NativeFrame 31 return=7c4402a88
+NATIVE: NativeFrame 32 return=7c44003f8
+NATIVE: NativeFrame 33 return=7c4400160

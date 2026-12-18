@@ -1,0 +1,7 @@
+# Waylith Alpha010 | CoreCLR startup diagnostic
+
+Alpha009 on hardware reached GC fully initialized with barrier flavor 3. Its ELF resolves the executable commit guard to InterleavedLoaderHeap allocation during MethodTableBuilder::InitMethodDesc while CoreLib types load. The P/Invoke import case shares the StubPrecode generator. The exact method remains unknown.
+
+Alpha010 inherits the pinned Alpha009 build and guards. Only the verified StubPrecode configuration with 24-byte entries, 16 KiB banks and no data generator may use the new path. The ARM64 generator copies position-relative instructions. The data half begins zeroed. Each image is checked before entering the heap range list. At most eight images (256 KiB total) stay pinned until process exit, including any whose range registration fails. NativeUnmap refuses pinned images. Other heap types including address-dependent FixupPrecode still follow inherited guards. No general executable commit or writable code alias is enabled. Managed invocation remains gated. Hardware validation pending.
+
+Copy example/coreclr-host-probe.nro into /switch/waylith-alpha010/ and both waylith-alpha010-fixtures/ and waylith-alpha002-runtime/ into /switch/. Keep previous builds and owned input unchanged. Launch fresh, press Y after preflight, send the final Alpha010 boot section of sdmc:/rimdroid-nx2-waylith.log including any native frames. + exits before initialization. ELF stays on the host.
