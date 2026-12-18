@@ -1,0 +1,100 @@
+----- Boot: Waylith alpha001 timestamp=1797553847 -----
+ALPHA BEGIN: native alpha preflight
+ALPHA STAGE: PAL mapper
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+Regression PAL mapper: PASS
+ALPHA STAGE: PAL native threads
+Main stack bounds: PASS low=0x7d6741b000 high=0x7d6752b000 local=0x7d6752843f
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0x3bed66000 high=0x3bef65fd0 local=0x3bef65f1f
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+Regression PAL native threads: PASS
+ALPHA STAGE: PAL fixture snapshot
+Owned assembly fixture: sdmc:/switch/waylith-v009/WaylithFixture.dll bytes=10752
+Unapproved path rejected: PASS
+Unaligned offset rejected: PASS
+Beyond EOF rejected: PASS
+Zero size rejected: PASS
+Private assembly data snapshot: PASS
+Read-only mapped permissions: PASS
+Original DLL checksum and PE header: PASS
+Zero final page padding: PASS
+Read-only same-permission check: PASS
+Writable promotion rejected: PASS
+Executable promotion rejected: PASS
+Writable alias rejected: PASS
+Partial unmap rejected: PASS
+Exact offset snapshot: PASS
+Offset bytes and padding: PASS
+Offset whole unmap: PASS
+Assembly unchanged after rejected operations: PASS
+Assembly whole unmap: PASS
+Regression PAL fixture snapshot: PASS
+ALPHA STAGE: PAL descriptor snapshot
+Original descriptor open: PASS
+Descriptor duplicate: PASS
+Set shared cursor: PASS
+Driver offset read: PASS
+Original and duplicate cursor unchanged: PASS
+Original descriptor close: PASS
+Descriptor write mapping rejected: PASS
+Descriptor executable mapping rejected: PASS
+Unaligned descriptor mapping rejected: PASS
+PAL NativeMap FILE_MAP_READ flags: PASS
+Duplicate cursor still unchanged: PASS
+PAL exact descriptor offset mapping: PASS
+Duplicate close: PASS
+Read-only view after descriptor closed: PASS
+Descriptor view zero padding: PASS
+Descriptor writable alias rejected: PASS
+Descriptor RX promotion rejected: PASS
+Descriptor offset bytes after close: PASS
+Descriptor whole unmap: PASS
+Offset whole unmap: PASS
+Regression PAL descriptor snapshot: PASS
+ALPHA STAGE: native cross-core synchronization
+Owned data page RW->NONE rc=0x0
+Owned data page no-access query: PASS
+Owned data page RW restored: PASS
+One-shot immutable RX image mapped: PASS
+Published RX writable alias rejected: PASS
+Published RX rewrite rejected: PASS
+Cross-core native reader joined: PASS
+Publisher core=0 reader core=1 native returned=42
+RX image unmapped only after reader join: PASS
+Publisher affinity restored: PASS
+Regression native cross-core synchronization: PASS
+ALPHA STAGE: native regressions complete; game is not running
+ALPHA STAGE: owned game input preflight (read-only)
+Game input Version.txt: PASS (bytes=18)
+Game input RimWorld.dll: PASS (bytes=298496)
+Game input RimWorld.runtimeconfig.json: PASS (bytes=2172)
+Game input RimWorld.deps.json: PASS (bytes=80859)
+Game input Assets.zip: PASS (bytes=255683410)
+Game input header/presence check: PASS; no assembly loaded, no assets extracted.
+ALPHA STAGE: runtime gate: GC suspension, dynamic JIT, managed loader and engine integration not verified
+GAME BOOT BLOCKED: no managed/game execution. No game files changed.
+ALPHA END: clean exit
+Diagnostics exit requested

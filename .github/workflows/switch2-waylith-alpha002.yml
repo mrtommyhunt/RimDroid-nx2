@@ -1,0 +1,87 @@
+name: Waylith alpha002 CoreCLR data and GC prerequisite
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-alpha002]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - name: Compile and execute original fixture on CI host
+        run: |
+          set -o pipefail
+          mkdir -p switch2/waylith-v009/include fixture-dist
+          dotnet build switch2/waylith-v008/fixture/WaylithFixture.csproj -c Release -o fixture-dist
+          dotnet fixture-dist/WaylithFixture.dll | tee fixture-dist/HOST-ONLY-results.txt
+          test "$(grep -c '^42$' fixture-dist/HOST-ONLY-results.txt)" = 5
+          python3 switch2/waylith-v008/fixture/generate.py fixture-dist/WaylithFixture.dll switch2/waylith-v009/include/fixture_manifest.h
+          mkdir -p switch2/waylith-v008/include
+          cp switch2/waylith-v009/include/fixture_manifest.h switch2/waylith-v008/include/fixture_manifest.h
+          python3 switch2/waylith-alpha002/generate_mapper.py
+      - name: Download exact v009 source-built runtime inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: waylith-v009-guarded-full-runtime
+          run-id: 50190410115
+          github-token: ${{ github.token }}
+          path: prior-runtime
+      - name: Verify pinned source-built managed inputs
+        run: |
+          echo '9a9655d008bd3fc36ce68f174e6fe950469e047728d38795465d599bfa40173f  prior-runtime/example/managed/System.Private.CoreLib.dll' | sha256sum -c -
+          echo 'ca9bbf4d539a7032a7d66290d7ffcb93e6f93f6e8864acc8dade210af8ed38b3  prior-runtime/example/managed/Probe.dll' | sha256sum -c -
+      - name: Reuse pinned hardware-tested SDK
+        run: docker build -f .github/sdk-v012/Dockerfile -t rd-waylith-sdk .github/sdk-v012
+      - name: Build diagnostic and verify target architecture
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/build/repo" -w /build/repo rd-waylith-sdk bash -c '
+            set -e
+            command -v git >/dev/null || (apt-get update && apt-get install -y git)
+            bash switch2/waylith-v009/sdk/patch-sdk.sh
+            make -C switch2/waylith-alpha002
+            export PATH="$DEVKITPRO/devkitA64/bin:$PATH"
+            ELF=switch2/waylith-alpha002/rimdroid-nx2-waylith-alpha002.elf
+            aarch64-none-elf-readelf -h -lW "$ELF" | tee /tmp/elfinfo
+            grep -E "Machine:.*AArch64" /tmp/elfinfo
+            aarch64-none-elf-nm --defined-only "$ELF" > /tmp/symbols
+            aarch64-none-elf-nm -C --defined-only "$ELF" > /tmp/demangled
+            for sym in NativeMap NativeUnmap NativeProtect NativeAcquireWritableView WaylithPalSmoke WaylithThreadSmoke NativeGetCurrentStackBounds NativeSetThreadPriority WaylithFileSmoke NativeMapReadOnlyAssembly WaylithDescriptorSmoke WaylithSyncSmoke WaylithRuntimeSnapshot rdFsdevPreadOwned; do grep -E " [Tt] $sym(\\(|$)" /tmp/demangled; done
+          ' 2>&1 | tee waylith-alpha002-build.log
+      - name: Package native NRO and evidence
+        run: |
+          mkdir -p artifact
+          cp switch2/waylith-alpha002/rimdroid-nx2-waylith-alpha002.{nro,elf} artifact/
+          cp switch2/waylith-alpha002/README.md switch2/waylith-v007/UPSTREAM-LICENSE.txt LICENSE artifact/
+          mkdir -p artifact/waylith-v009
+          cp fixture-dist/WaylithFixture.dll artifact/waylith-v009/
+          mkdir -p artifact/waylith-alpha002-runtime
+          cp prior-runtime/example/managed/{System.Private.CoreLib.dll,Probe.dll} artifact/waylith-alpha002-runtime/
+          cp prior-runtime/{LICENSE.TXT,build.json} artifact/
+          cp prior-runtime/example/qcall-validation.json artifact/
+          cp fixture-dist/HOST-ONLY-results.txt switch2/waylith-v009/include/fixture_manifest.h artifact/
+          cp switch2/waylith-v009/sdk/{driver-source.diff,driver-offset-read.txt,libounce-source-LICENSE.txt} artifact/
+          cp switch2/waylith-v008/AUDIT.md artifact/prior-v008-audit.md
+          cp waylith-alpha002-build.log artifact/
+          docker run --rm -v "$PWD/artifact:/out" rd-waylith-sdk bash -c 'set -e; mkdir -p /out/LICENSES; cp -r "$DEVKITPRO/libounce/licenses" /out/LICENSES/libounce; cp -r "$DEVKITPRO/portlibs/switch2/share/licenses" /out/LICENSES/switch2-portlibs'
+          (cd artifact && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimdroid-nx2-waylith-alpha002-native
+          path: artifact/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waylith-alpha002-build-log
+          path: waylith-alpha002-build.log
+          if-no-files-found: ignore
