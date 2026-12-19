@@ -11,7 +11,8 @@ def cor(s):
     decl='extern "C" void Rd18Stage(unsigned);'
     s=once(s,decl,decl+'\nextern "C" void Rd26Exception(unsigned,const char*);')
     load='    Assembly *pAssembly = AssemblySpec::LoadAssembly(pwzAssemblyPath);'
-    return once(s,load,'''#if defined(TARGET_LIBNX) && defined(TARGET_ARM64) && !defined(DACCESS_COMPILE)
+    return once(s,'\n'+load,'''
+#if defined(TARGET_LIBNX) && defined(TARGET_ARM64) && !defined(DACCESS_COMPILE)
     Assembly *pAssembly = nullptr;
     EX_TRY
     {
