@@ -1,0 +1,39 @@
+name: Waylith Alpha027 preparation
+on:
+  push:
+    branches: [switch2/waylith-alpha027]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: |
+          dotnet publish switch2/waylith-alpha027/prepare -c Release -o out/prepare
+          dotnet out/prepare/Prepare.dll --test
+          dotnet new console -o Sample -f net10.0
+          dotnet build Sample -c Release -p:PlatformTarget=x64 -o samplebin
+          dotnet out/prepare/Prepare.dll --fixture samplebin/Sample.dll
+          dotnet samplebin/Sample.dll | grep 'Hello, World!'
+      - uses: actions/download-artifact@v4
+        with:
+          name: waylith-alpha026-install
+          run-id: 50553720953
+          github-token: ${{ github.token }}
+          path: base
+      - run: |
+          (cd base && sha256sum -c SHA256SUMS --quiet)
+          cp -r base/prepare/framework out/prepare/
+          cp base/prepare/*LICENSE* out/prepare/
+          cp -r base/LICENSE* base/THIRD* out/
+          dotnet out/prepare/Prepare.dll --audit out/prepare/framework
+          (cd out && find . -type f ! -path ./SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha027-prepare
+          path: out
