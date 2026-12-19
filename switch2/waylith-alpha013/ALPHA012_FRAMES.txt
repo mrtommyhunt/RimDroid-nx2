@@ -1,0 +1,244 @@
+0x0000000000006504
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92
+0x00000000001b6f00
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:900
+0x000000000019c5ec
+ExecutableWriterHolderNoLog<CodeHeader>::ExecutableWriterHolderNoLog(CodeHeader*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/inc/executableallocator.h:343 (discriminator 1)
+EEJitManager::AllocJumpStubBlock(MethodDesc*, unsigned int, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:3427 (discriminator 1)
+0x000000000019ce50
+ExecutionManager::getNextJumpStub(MethodDesc*, unsigned long, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:5982 (discriminator 1)
+0x000000000019d2b4
+ExecutionManager::jumpStub(MethodDesc*, unsigned long, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:5882
+0x0000000000032b18
+CEEJitInfo::recordRelocation(void*, void*, void*, unsigned short, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:11841
+0x00000000004053b4
+emitter::emitOutputInstr(insGroup*, emitter::instrDesc*, unsigned char**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emitarm64.cpp:11003 (discriminator 1)
+0x0000000000502380
+emitter::emitIssue1Instr(insGroup*, emitter::instrDesc*, unsigned char**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emit.cpp:4406
+emitter::emitEndCodeGen(Compiler*, bool, bool, bool, unsigned int, unsigned int*, unsigned int*, void**, void**, void**, void**, void**, void**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emit.cpp:7374
+0x00000000004e203c
+CodeGen::genEmitMachineCode()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegencommon.cpp:2097
+0x00000000004e1824
+CodeGenPhase::DoPhase()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegen.h:1636 (discriminator 4)
+0x00000000005b1700
+Phase::Run()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/phase.cpp:61
+0x00000000004e1f50
+DoPhase(CodeGen*, Phases, void (CodeGen::*)())
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegen.h:1650
+CodeGen::genGenerateCode(void**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegencommon.cpp:1778
+0x00000000004f577c
+Compiler::compCompile(void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:5035
+0x00000000004f6294
+Compiler::compCompileHelper(CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7086
+0x00000000004f68ec
+Compiler::compCompile(CORINFO_MODULE_STRUCT_*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:6274
+Compiler::compCompile(CORINFO_MODULE_STRUCT_*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:6293
+0x00000000004f6ca4
+jitNativeCode(CORINFO_METHOD_STRUCT_*, CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*, void*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7732
+operator()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7756
+jitNativeCode(CORINFO_METHOD_STRUCT_*, CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*, void*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7758
+0x00000000003055b0
+LibnxCompileMethodOriginal(ICorJitCompiler*, ICorJitInfo*, CORINFO_METHOD_INFO*, unsigned int, unsigned char**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/ee_il_dll.cpp:313
+0x000000000004a348
+UnsafeJitFunction(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, bool*, bool*, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:12860
+UnsafeJitFunctionWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:13083
+UnsafeJitFunction(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, bool*, bool*, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:13414
+0x00000000000857d4
+MethodDesc::JitCompileCodeLocked(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, ListLockEntryBase<NativeCodeVersion>*, unsigned int*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:921
+0x0000000000085ce0
+MethodDesc::JitCompileCodeLockedEventWrapper(PrepareCodeConfig*, ListLockEntryBase<NativeCodeVersion>*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:819
+0x000000000008a300
+MethodDesc::JitCompileCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:694 (discriminator 1)
+0x000000000008a76c
+MethodDesc::PrepareILBasedCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:424
+0x000000000029052c
+CodeVersionManager::PublishVersionableCodeIfNecessary(MethodDesc*, CallerGCMode, bool*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeversion.cpp:1740
+0x000000000008ac00
+MethodDesc::DoPrestub(MethodTable*, CallerGCMode)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:2236 (discriminator 2)
+0x000000000008b4ac
+PreStubWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:1981
+0x000000000019283c
+ThePreStub
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/asmhelpers.S:65
+0x0000000000193200
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+0x00000000000e112c
+CallDescrWorkerWithHandler(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:59
+0x00000000000e1a9c
+MethodDescCallSite::CallTargetWorker(unsigned long const*, unsigned long*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:546
+0x000000000001c54c
+MethodDescCallSite::Call(unsigned long const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.h:446
+CorHost2::CreateAppDomainWithManager(char16_t const*, unsigned int, char16_t const*, char16_t const*, int, char16_t const**, char16_t const**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/corhost.cpp:581
+0x0000000000006b64
+coreclr_initialize
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/dlls/mscoree/exports.cpp:317 (discriminator 2)
+0x00000000000033f8
+main
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/main.cpp:221
+0x000000000000650c
+__wrap_abort
+:?
+0x000000000000655c
+__wrap__exit
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:94
+0x00000000008b2234
+abort
+??:?
+0x0000000000006508
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92 (discriminator 1)
+0x00000000001b6f00
+WaylithStopExecutable
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:900
+0x000000000019c5ec
+ExecutableWriterHolderNoLog<CodeHeader>::ExecutableWriterHolderNoLog(CodeHeader*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/inc/executableallocator.h:343 (discriminator 1)
+EEJitManager::AllocJumpStubBlock(MethodDesc*, unsigned int, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:3427 (discriminator 1)
+0x000000000019ce50
+ExecutionManager::getNextJumpStub(MethodDesc*, unsigned long, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:5982 (discriminator 1)
+0x000000000019d2b4
+ExecutionManager::jumpStub(MethodDesc*, unsigned long, unsigned char*, unsigned char*, LoaderAllocator*, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:5882
+0x0000000000032b18
+CEEJitInfo::recordRelocation(void*, void*, void*, unsigned short, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:11841
+0x00000000004053b4
+emitter::emitOutputInstr(insGroup*, emitter::instrDesc*, unsigned char**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emitarm64.cpp:11003 (discriminator 1)
+0x0000000000502380
+emitter::emitIssue1Instr(insGroup*, emitter::instrDesc*, unsigned char**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emit.cpp:4406
+emitter::emitEndCodeGen(Compiler*, bool, bool, bool, unsigned int, unsigned int*, unsigned int*, void**, void**, void**, void**, void**, void**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/emit.cpp:7374
+0x00000000004e203c
+CodeGen::genEmitMachineCode()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegencommon.cpp:2097
+0x00000000004e1824
+CodeGenPhase::DoPhase()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegen.h:1636 (discriminator 4)
+0x00000000005b1700
+Phase::Run()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/phase.cpp:61
+0x00000000004e1f50
+DoPhase(CodeGen*, Phases, void (CodeGen::*)())
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegen.h:1650
+CodeGen::genGenerateCode(void**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/codegencommon.cpp:1778
+0x00000000004f577c
+Compiler::compCompile(void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:5035
+0x00000000004f6294
+Compiler::compCompileHelper(CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7086
+0x00000000004f68ec
+operator()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:6274
+Compiler::compCompile(CORINFO_MODULE_STRUCT_*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:6293
+0x00000000004f6ca4
+operator()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7732
+operator()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7756
+jitNativeCode(CORINFO_METHOD_STRUCT_*, CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*, void*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7758
+0x00000000003055b0
+LibnxCompileMethodOriginal(ICorJitCompiler*, ICorJitInfo*, CORINFO_METHOD_INFO*, unsigned int, unsigned char**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/ee_il_dll.cpp:313
+0x000000000004a348
+invokeCompileMethod
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:12860
+UnsafeJitFunctionWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:13083
+UnsafeJitFunction(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, bool*, bool*, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:13414
+0x00000000000857d4
+MethodDesc::JitCompileCodeLocked(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, ListLockEntryBase<NativeCodeVersion>*, unsigned int*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:921
+0x0000000000085ce0
+MethodDesc::JitCompileCodeLockedEventWrapper(PrepareCodeConfig*, ListLockEntryBase<NativeCodeVersion>*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:819
+0x000000000008a300
+MethodDesc::JitCompileCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:694 (discriminator 1)
+0x000000000008a76c
+MethodDesc::PrepareILBasedCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:424
+0x000000000029052c
+CodeVersionManager::PublishVersionableCodeIfNecessary(MethodDesc*, CallerGCMode, bool*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeversion.cpp:1740
+0x000000000008ac00
+MethodDesc::DoPrestub(MethodTable*, CallerGCMode)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:2236 (discriminator 2)
+0x000000000008b4ac
+PreStubWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:1981
+0x000000000019283c
+ThePreStub
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/asmhelpers.S:65
+0x0000000000193200
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+0x00000000000e112c
+CallDescrWorkerWithHandler(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:59
+0x00000000000e1a9c
+MethodDescCallSite::CallTargetWorker(unsigned long const*, unsigned long*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:546
+0x000000000001c54c
+MethodDescCallSite::Call(unsigned long const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.h:446
+CorHost2::CreateAppDomainWithManager(char16_t const*, unsigned int, char16_t const*, char16_t const*, int, char16_t const**, char16_t const**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/corhost.cpp:581
+0x0000000000006b64
+coreclr_initialize
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/dlls/mscoree/exports.cpp:317 (discriminator 2)
+0x00000000000033f8
+main
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/main.cpp:221
+0x000000000000650c
+__wrap_abort
+:?
