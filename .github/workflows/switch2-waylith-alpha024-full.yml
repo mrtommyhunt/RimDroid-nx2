@@ -1,0 +1,224 @@
+name: Waylith alpha024 full source integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [switch2/waylith-alpha024]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - name: Compile and execute original fixture on CI host
+        run: |
+          set -o pipefail
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha015/test.cpp -o /tmp/check-bank
+          /tmp/check-bank
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha017/test.cpp -o /tmp/check-progress
+          /tmp/check-progress
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha018/test.cpp -o /tmp/check-probe
+          /tmp/check-probe
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha011/test.cpp -o /tmp/check-fixup
+          /tmp/check-fixup
+          mkdir -p switch2/waylith-v009/include fixture-dist
+          dotnet build switch2/waylith-v008/fixture/WaylithFixture.csproj -c Release -o fixture-dist
+          dotnet fixture-dist/WaylithFixture.dll | tee fixture-dist/HOST-ONLY-results.txt
+          test "$(grep -c '^42$' fixture-dist/HOST-ONLY-results.txt)" = 5
+          python3 switch2/waylith-v008/fixture/generate.py fixture-dist/WaylithFixture.dll switch2/waylith-v009/include/fixture_manifest.h
+          mkdir -p switch2/waylith-v008/include
+          cp switch2/waylith-v009/include/fixture_manifest.h switch2/waylith-v008/include/fixture_manifest.h
+          python3 switch2/waylith-alpha002/generate_mapper.py
+          dotnet build switch2/waylith-alpha004/fixture/Answer.csproj -c Release -o answer-host
+          status=0; dotnet answer-host/WaylithAlpha004Answer.dll || status=$?
+          echo "HOST ONLY original Answer exit=$status" | tee fixture-dist/HOST-ONLY-answer.txt
+          test "$status" = 42
+      - name: Download verified prior runtime data inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: waylith-v009-guarded-full-runtime
+          run-id: 50190410115
+          github-token: ${{ github.token }}
+          path: prior-runtime
+      - name: Verify prior runtime data inputs
+        run: |
+          echo '9a9655d008bd3fc36ce68f174e6fe950469e047728d38795465d599bfa40173f  prior-runtime/example/managed/System.Private.CoreLib.dll' | sha256sum -c -
+          echo 'ca9bbf4d539a7032a7d66290d7ffcb93e6f93f6e8864acc8dade210af8ed38b3  prior-runtime/example/managed/Probe.dll' | sha256sum -c -
+      - name: Download verified Alpha009 evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: waylith-alpha009-guarded-full-runtime
+          run-id: 50404671391
+          github-token: ${{ github.token }}
+          path: alpha009-evidence
+      - name: Verify Alpha009 evidence
+        run: |
+          (cd alpha009-evidence && sha256sum -c SHA256SUMS)
+          echo '4077000c936ced121e11fdbc365e29869fe50ff780823f1cc23d3c9c8c172555  alpha009-evidence/example/coreclr-host-probe.elf' | sha256sum -c -
+          python3 switch2/waylith-alpha007/verify_cookie.py alpha009-evidence/example/coreclr-host-probe.elf alpha009-evidence/example/coreclr-host-probe.nro | tee alpha009-cookie-layout.txt
+      - name: Build and run seven independent managed cases on Linux
+        run: |
+          set -euo pipefail
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha019/test.cpp -o /tmp/policy
+          /tmp/policy
+          g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha020/test.cpp -o /tmp/shuffle
+          /tmp/shuffle
+          python3 switch2/waylith-alpha019/build.py | tee host19.txt
+          python3 switch2/waylith-alpha021/build.py | tee -a host19.txt
+          g++ -std=c++11 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha021/test.cpp -o /tmp/metadata21
+          /tmp/metadata21 cases19/Dependency.dll | grep -F "Helper.dll"
+          /tmp/metadata21 cases19/Graphics.dll | grep -F "Graphics"
+      - name: Validate local staging and bounded catalog
+        run: |
+          g++ -std=c++11 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha024/test.cpp -o /tmp/ledger23
+          /tmp/ledger23
+          g++ -std=c++11 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha022/test.cpp -o /tmp/catalog22
+          /tmp/catalog22
+          dotnet publish switch2/waylith-alpha024/prepare/Prepare.csproj -c Release -o prepare22
+          dotnet prepare22/Prepare.dll --test
+          cp switch2/waylith-alpha022/Cecil-LICENSE.txt prepare22/
+      - name: Build pinned Horizon CoreCLR source and host probe
+        run: |
+          set -o pipefail
+          docker build -f .github/sdk-v012/Dockerfile -t rd-coreclr-sdk .github/sdk-v012
+          docker run --rm -e SDK_COMMIT -v "$PWD:/work" -w /work rd-coreclr-sdk bash -c '
+            set -e
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential clang libclang-dev cmake ninja-build git curl python3 python3-venv cpio libicu-dev libssl-dev libunwind-dev libkrb5-dev liblttng-ust-dev gettext pkg-config
+            bash /work/switch2/waylith-v009/sdk/patch-sdk.sh
+            mkdir -p /work/display/source
+            cp /work/switch2/waylith-alpha020/display.c /work/display/source/main.c
+            sed "s/rimdroid-nx2-waylith-v003/waylith-display/g;s/Waylith v003/Alpha020 Display/g" /work/switch2/waylith/Makefile > /work/display/Makefile
+            make -C /work/display
+            python3 switch2/waylith-alpha021/generate.py
+            cat /work/switch2/waylith-alpha022/vi.inc >> /work/display/bridge.c
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-gcc" -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE -ffunction-sections -g -O2 -Wall -D__SWITCH__ -I"$DEVKITPRO/libounce/include" -I"$DEVKITPRO/portlibs/switch2/include" -c display/bridge.c -o display/bridge.o
+            test -s /work/display/waylith-display.nro
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm" /work/display/waylith-display.elf > /tmp/display-symbols
+            grep " vkQueuePresentKHR$" /tmp/display-symbols
+            python3 -m venv /tmp/host-env
+            . /tmp/host-env/bin/activate
+            pip install uv
+            uv python install 3.12
+            uv venv --python 3.12 /tmp/python312
+            . /tmp/python312/bin/activate
+            /tmp/host-env/bin/uv pip install --python /tmp/python312/bin/python dnfile pyelftools pefile
+            python3 --version
+            python3 -c "import inspect, tarfile; assert \"filter\" in inspect.signature(tarfile.TarFile.extractall).parameters"
+            git clone --no-checkout https://github.com/pixelomer/dotnet-switch.git /tmp/sdk-source
+            git -C /tmp/sdk-source checkout --detach "${SDK_COMMIT}"
+            # Patch only the two host tooling projects after the pinned source checkout.
+            # GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx: fixed in 9.0.21; pin 9.0.23.
+            python3 - << "PY"
+          from pathlib import Path
+          wrapper = Path("/tmp/sdk-source/build.py")
+          text = wrapper.read_text()
+          anchor = "if not a.fetch_only:\n    command ="
+          assert text.count(anchor) == 1, "unexpected upstream build wrapper"
+          injection = """if not a.fetch_only:
+              from subprocess import check_call, check_output
+              assert runtime.joinpath(".git").is_dir()
+              assert check_output(["git", "-C", str(runtime), "rev-parse", "HEAD"], text=True).strip() == spec["revision"] == "4a1e59e06fba330166a070eab784cc37a3232f6a"
+              for relative in ("src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"):
+                  project = runtime / relative
+                  original = project.read_text()
+                  needle = "    <PackageReference Include=\\"NuGet.Packaging\\" Version=\\"$(NugetPackagingVersion)\\" />"
+                  assert original.count(needle) == 1 and "System.Security.Cryptography.Pkcs" not in original, relative
+                  fixed = needle + "\\n    <PackageReference Include=\\"System.Security.Cryptography.Pkcs\\" Version=\\"[9.0.23]\\" />"
+                  project.write_text(original.replace(needle, fixed))
+              check_call(["git", "-C", str(runtime), "diff", "--check"])
+              check_call(["git", "-C", str(runtime), "diff", "--", "src/tasks/Crossgen2Tasks/Crossgen2Tasks.csproj", "src/tasks/installer.tasks/installer.tasks.csproj"])
+              check_call([sys.executable, "/work/switch2/waylith-alpha024/adapt.py", str(runtime)])
+              command ="""
+          wrapper.write_text(text.replace(anchor, injection))
+          compile(wrapper.read_text(), str(wrapper), "exec")
+          PY
+            python3 /tmp/sdk-source/build.py --profile net10-coreclr --jobs 4 --example basic
+            mkdir -p /work/coreclr-alpha024-output
+            cp /tmp/sdk-source/artifacts/net10-coreclr/build.json /work/coreclr-alpha024-output/
+            cp -r /tmp/sdk-source/artifacts/net10-coreclr/example /work/coreclr-alpha024-output/example
+            cp /tmp/sdk-source/artifacts/sources/net10-coreclr/LICENSE.TXT /work/coreclr-alpha024-output/
+            cp -r /work/prepare22 /work/coreclr-alpha024-output/prepare
+            cp /work/switch2/waylith-alpha024/README.md /work/coreclr-alpha024-output/
+            cp /work/alpha009-cookie-layout.txt /work/coreclr-alpha024-output/
+            mkdir -p /work/coreclr-alpha024-output/waylith-alpha022-fixtures /work/coreclr-alpha024-output/waylith-alpha022-runtime
+            echo "7c1385c287f5bebecb2592e692f6ba776b19f7f8249ead7aef109145e886cf40  /work/coreclr-alpha024-output/example/managed/Probe.dll" | sha256sum -c -
+            cmp /work/prior-runtime/example/managed/System.Private.CoreLib.dll /work/coreclr-alpha024-output/example/managed/System.Private.CoreLib.dll
+            cp /work/coreclr-alpha024-output/example/managed/{System.Private.CoreLib.dll,Probe.dll} /work/coreclr-alpha024-output/waylith-alpha022-runtime/
+            cp /work/display/waylith-display.{elf,nro} /work/coreclr-alpha024-output/
+            cp /work/cases19/*.dll /work/coreclr-alpha024-output/waylith-alpha022-runtime/
+            cp /work/cases19/manifest.h /work/host19.txt /work/coreclr-alpha024-output/
+            cp /work/fixture-dist/WaylithFixture.dll /work/coreclr-alpha024-output/waylith-alpha022-fixtures/
+            cp /work/fixture-dist/HOST-ONLY-answer.txt /work/coreclr-alpha024-output/
+            cp /work/fixture-dist/HOST-ONLY-results.txt /work/switch2/waylith-v009/include/fixture_manifest.h /work/coreclr-alpha024-output/
+            mkdir -p /work/coreclr-alpha024-output/LICENSES
+            cp -r "$DEVKITPRO/libounce/licenses" /work/coreclr-alpha024-output/LICENSES/libounce
+            cp -r "$DEVKITPRO/portlibs/switch2/share/licenses" /work/coreclr-alpha024-output/LICENSES/switch2-portlibs
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-readelf" -h -lW /work/coreclr-alpha024-output/example/coreclr-host-probe.elf > /work/coreclr-alpha024-output/elf-info.txt
+            grep -E "Machine:.*AArch64" /work/coreclr-alpha024-output/elf-info.txt
+            "$DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm" -C --defined-only /work/coreclr-alpha024-output/example/coreclr-host-probe.elf > /tmp/coreclr-v009-symbols
+            grep -E " [Tt] coreclr_initialize$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithVerifyTemplate$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithVerifyStaticBarrier$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithInitializeGSCookie$" /tmp/coreclr-v009-symbols
+            python3 /work/switch2/waylith-alpha007/verify_cookie.py /work/coreclr-alpha024-output/example/coreclr-host-probe.elf /work/coreclr-alpha024-output/example/coreclr-host-probe.nro > /work/coreclr-alpha024-output/cookie-layout.txt
+            grep -E " [Tt] RhpAssignRef(Arm64)?$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] RhpCheckedAssignRefArm64$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] RhpByRefAssignRefArm64$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithStartupTrace$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] PAL_InitializeCoreCLR$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithPalSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithThreadSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithFileSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithDescriptorSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithSyncSmoke$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] rdFsdevPreadOwned$" /tmp/coreclr-v009-symbols
+            cp /work/switch2/waylith-v009/sdk/{driver-source.diff,driver-offset-read.txt,libounce-source-LICENSE.txt} /work/coreclr-alpha024-output/
+            grep -E " [Tt] WaylithStubBank$" /tmp/coreclr-v009-symbols
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "StubPrecode: verified process-owned RX/RW bank"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "FixupPrecode: verified 682 targets and RX/RW bank"
+            grep -E " [Tt] Rd12Finish$" /tmp/coreclr-v009-symbols
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "RyuJIT: method bytes verified"
+            grep -E " [Tt] Rd13ReserveStub$" /tmp/coreclr-v009-symbols
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "RyuJIT: branch and jump stub RX readback PASS"
+            grep -E " [Tt] Rd14Sync$" /tmp/coreclr-v009-symbols
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "CoreCLR: managed AppContext.Setup returned PASS"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "CID: atomic success and mismatch readback PASS"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "CoreCLR: verified coreclr_initialize return PASS"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "CoreCLR: managed Probe.Main returned 42 PASS"
+            for sym in Rd22Import Rd22Open Rd22Authorize Rd21Frame rd21Present vkQueuePresentKHR Rd20Check Rd20Shuffle0 Rd20Shuffle1 Rd20Shuffle2 Rd20Shuffle3 Rd20Shuffle4 Rd20Shuffle5 Rd20Shuffle6 Rd20Shuffle7 Rd19Add Rd19Verify Rd19Resolver Rd18Method Rd18Loaded Rd18Verify coreclr_execute_assembly Rd17Checkpoint RhpInitialInterfaceDispatch RhpInterfaceDispatchSlow CID_ResolveWorker Rd16AtomicProbe Rd16Selected Rd16Cell Rd16Resolved Rd15Arm Rd15Gate Rd15SetupBegin Rd15Dispatch Rd15Ready Rd15Returned; do
+              grep -E " [Tt] ${sym}$" /tmp/coreclr-v009-symbols
+            done
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "Alpha024 BRANCH26 used="
+            cp /tmp/coreclr-v009-symbols /work/coreclr-alpha024-output/symbols.txt
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "OOM: LoaderAllocator Init combined reserve null"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "PASS: reserve-only PAL hint, RW data, RX rejected, release"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "EE JitHost Init returned"
+            grep -E " [Tt] WaylithGCConfigTrace$" /tmp/coreclr-v009-symbols
+            grep -E " [Tt] WaylithGCBarrierTrace$" /tmp/coreclr-v009-symbols
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "GC effective write-barrier flavor="
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "EE GC heap Initialize returned PASS"
+            strings /work/coreclr-alpha024-output/example/coreclr-host-probe.elf | grep -F "BLOCKED: GC write-barrier region/mutable semantics unaudited"
+
+            (cd /work/coreclr-alpha024-output && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          ' 2>&1 | tee coreclr-alpha024-source-build.log
+        env:
+          SDK_COMMIT: "da840208eb6501c971a254bd6967500a58c4010f"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha024-guarded-full-runtime
+          path: coreclr-alpha024-output/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waylith-alpha024-full-build-log
+          path: coreclr-alpha024-source-build.log
+          if-no-files-found: ignore
