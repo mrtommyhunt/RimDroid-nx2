@@ -1,0 +1,118 @@
+0x0000000000009b14
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92
+0x00000000001bc200
+ExecutableAllocator::Commit(void*, unsigned long, bool)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+0x00000000001b1560
+UnlockedLoaderHeap::CommitPages(void*, unsigned long)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/loaderheap.cpp:151 (discriminator 2)
+0x00000000001b1c08
+UnlockedLoaderHeap::UnlockedAllocAlignedMem_NoThrow(unsigned long, unsigned long, unsigned long*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/loaderheap.cpp:719
+0x00000000000a8108
+LoaderHeap::RealAllocAlignedMem(unsigned long, unsigned long)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/inc/loaderheap.h:910
+0x00000000000a8358
+StubLinker::Link(LoaderHeap*, unsigned int, char const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/stublink.cpp:577
+0x0000000000169eec
+StubCacheBase::Canonicalize(unsigned char const*, char const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/stubcache.cpp:118
+0x00000000000f5fb0
+SetupShuffleThunk(MethodTable*, MethodDesc*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/comdelegate.cpp:928 (discriminator 2)
+0x00000000000f7970
+COMDelegate::GetDelegateCtor(TypeHandle, MethodDesc*, DelegateCtorArgs*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/comdelegate.cpp:2918
+0x0000000000033aa4
+CEEInfo::GetDelegateCtor(CORINFO_METHOD_STRUCT_*, CORINFO_CLASS_STRUCT_*, CORINFO_METHOD_STRUCT_*, DelegateCtorArgs*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:2667
+0x0000000000536098
+Compiler::fgOptimizeDelegateConstructor(GenTreeCall*, CORINFO_CONTEXT_STRUCT_**, methodPointerInfo*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/flowgraph.cpp:1220
+0x000000000036b724
+Compiler::impImportCall(opcode_t, CORINFO_RESOLVED_TOKEN*, CORINFO_RESOLVED_TOKEN*, GenTree*, int, CORINFO_CALL_INFO*, unsigned int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/importercalls.cpp:1013 (discriminator 1)
+0x0000000000354440
+Compiler::impImportBlockCode(BasicBlock*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/importer.cpp:9287 (discriminator 4)
+0x000000000035a96c
+Compiler::impImportBlock(BasicBlock*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/importer.cpp:11770
+0x000000000035bc28
+Compiler::impImportBlock(BasicBlock*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/importer.cpp:11734 (discriminator 1)
+0x0000000000535438
+Compiler::fgImport()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/flowgraph.cpp:602
+0x00000000005b7190
+Phase::Run()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/phase.cpp:61
+0x00000000004fa4d0
+DoPhase(Compiler*, Phases, PhaseStatus (Compiler::*)())
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/phase.h:143
+0x00000000004fbd24
+Compiler::compCompileHelper(CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7086
+0x00000000004fc37c
+Compiler::compCompile(CORINFO_MODULE_STRUCT_*, void**, unsigned int*, JitFlags*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:6274
+0x00000000004fc734
+jitNativeCode(CORINFO_METHOD_STRUCT_*, CORINFO_MODULE_STRUCT_*, ICorJitInfo*, CORINFO_METHOD_INFO*, void**, unsigned int*, JitFlags*, void*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/compiler.cpp:7732
+0x000000000030b040
+LibnxCompileMethodOriginal(ICorJitCompiler*, ICorJitInfo*, CORINFO_METHOD_INFO*, unsigned int, unsigned char**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/jit/ee_il_dll.cpp:313
+0x000000000004de50
+UnsafeJitFunction(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, bool*, bool*, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jitinterface.cpp:12918
+0x0000000000089324
+MethodDesc::JitCompileCodeLocked(PrepareCodeConfig*, COR_ILMETHOD_DECODER*, ListLockEntryBase<NativeCodeVersion>*, unsigned int*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:921
+0x0000000000089830
+MethodDesc::JitCompileCodeLockedEventWrapper(PrepareCodeConfig*, ListLockEntryBase<NativeCodeVersion>*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:819
+0x000000000008dff0
+MethodDesc::JitCompileCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:694 (discriminator 1)
+0x000000000008e45c
+MethodDesc::PrepareILBasedCode(PrepareCodeConfig*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:424
+0x0000000000295f2c
+CodeVersionManager::PublishVersionableCodeIfNecessary(MethodDesc*, CallerGCMode, bool*, bool*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeversion.cpp:1740
+0x000000000008e8f0
+MethodDesc::DoPrestub(MethodTable*, CallerGCMode)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:2246 (discriminator 2)
+0x000000000008f1a8
+PreStubWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/prestub.cpp:1988
+0x000000000019832c
+ThePreStub
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/asmhelpers.S:65
+0x0000000000198e60
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+0x00000000000e6b6c
+CallDescrWorkerWithHandler(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:65
+0x00000000000e6c90
+DispatchCallDebuggerWrapper(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:145
+0x00000000000e6e30
+DispatchCallSimple(unsigned long*, unsigned int, unsigned long, unsigned int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:239
+0x000000000006ff3c
+MethodTable::RunClassInitEx(Object**)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/methodtable.cpp:3598
+0x0000000000076f4c
+MethodTable::DoRunClassInitThrowing()
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/methodtable.cpp:3780
+0x0000000000125e50
+InitClassHelper
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jithelpers.cpp:257
+0x0000000000198e60
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+Alpha019 exceptions, native return addresses minus image base 0x8000000 and 4 bytes
