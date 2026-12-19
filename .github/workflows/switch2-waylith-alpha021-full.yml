@@ -72,7 +72,7 @@ jobs:
           /tmp/shuffle
           python3 switch2/waylith-alpha019/build.py | tee host19.txt
           python3 switch2/waylith-alpha021/build.py | tee -a host19.txt
-          g++ -std=c++17 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha021/test.cpp -o /tmp/metadata21
+          g++ -std=c++11 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha021/test.cpp -o /tmp/metadata21
           /tmp/metadata21 cases19/Dependency.dll | grep -F "Helper.dll"
           /tmp/metadata21 cases19/Graphics.dll | grep -F "Graphics"
       - name: Build pinned Horizon CoreCLR source and host probe

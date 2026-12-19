@@ -9,6 +9,7 @@ struct Image {
     const unsigned char* b;
     size_t n;
     bool ok=true;
+    Image(const unsigned char* data,size_t len):b(data),n(len){}
     bool fits(size_t p,size_t len){return p<=n && len<=n-p;}
     unsigned read(size_t p,unsigned len=4){
         if(!fits(p,len)||len>4){ok=false;return 0;}
