@@ -1,0 +1,708 @@
+----- Boot: Waylith alpha015 timestamp=1797680450 -----
+ALPHA BEGIN: linked CoreCLR alpha preflight
+
+----- Boot: Waylith alpha015 linked CoreCLR preflight -----
+ALPHA STAGE: WaylithPalSmoke
+PAL reserve: PASS
+PAL exact fixed commit: PASS
+PAL RW readback: PASS
+PAL same-permission no-op: PASS
+PAL RX mutation rejected: PASS
+PAL partial unmap rejected: PASS
+PAL writable alias rejected: PASS
+PAL mapping intact: PASS
+PAL whole unmap: PASS
+PAL generic RX rejected: PASS
+PAL file map rejected: PASS
+PAL mixed image reserve: PASS
+PAL mixed image map: PASS
+PAL image bytes: PASS
+Calling immutable NATIVE fixture
+Native values=42,43 expected 42,43
+PAL native relative data: PASS
+PAL mixed image whole unmap: PASS
+ALPHA STAGE: WaylithThreadSmoke
+Main stack bounds: PASS low=0x2fa7a1b000 high=0x2fa7b2b000 local=0x2fa7b27fd7
+Null output rejected: PASS
+pthread create: 0
+Worker stack bounds: PASS low=0x150b755000 high=0x150b954fd0 local=0x150b954f17
+Foreign priority rejected: PASS
+Invalid priority rejected: PASS
+Worker self same-priority: PASS before=59 after=59 rc=0x0
+pthread join: PASS
+Stack ranges disjoint: PASS
+PAL threading diagnostic: PASS (native only)
+ALPHA STAGE: WaylithFileSmoke
+Owned assembly fixture: sdmc:/switch/waylith-alpha015-fixtures/WaylithFixture.dll bytes=10752
+Unapproved path rejected: PASS
+Unaligned offset rejected: PASS
+Beyond EOF rejected: PASS
+Zero size rejected: PASS
+Private assembly data snapshot: PASS
+Read-only mapped permissions: PASS
+Original DLL checksum and PE header: PASS
+Zero final page padding: PASS
+Read-only same-permission check: PASS
+Writable promotion rejected: PASS
+Executable promotion rejected: PASS
+Writable alias rejected: PASS
+Partial unmap rejected: PASS
+Exact offset snapshot: PASS
+Offset bytes and padding: PASS
+Offset whole unmap: PASS
+Assembly unchanged after rejected operations: PASS
+Assembly whole unmap: PASS
+PAL assembly snapshot: PASS (data only)
+ALPHA STAGE: WaylithDescriptorSmoke
+Original descriptor open: PASS
+Descriptor duplicate: PASS
+Set shared cursor: PASS
+Driver offset read: PASS
+Original and duplicate cursor unchanged: PASS
+Original descriptor close: PASS
+Descriptor write mapping rejected: PASS
+Descriptor executable mapping rejected: PASS
+Unaligned descriptor mapping rejected: PASS
+PAL NativeMap FILE_MAP_READ flags: PASS
+Duplicate cursor still unchanged: PASS
+PAL exact descriptor offset mapping: PASS
+Duplicate close: PASS
+Read-only view after descriptor closed: PASS
+Descriptor view zero padding: PASS
+Descriptor writable alias rejected: PASS
+Descriptor RX promotion rejected: PASS
+Descriptor offset bytes after close: PASS
+Descriptor whole unmap: PASS
+Offset whole unmap: PASS
+ALPHA STAGE: WaylithSyncSmoke
+Owned data page RW->NONE rc=0x0
+Owned data page no-access query: PASS
+Owned data page RW restored: PASS
+One-shot immutable RX image mapped: PASS
+Published RX writable alias rejected: PASS
+Published RX rewrite rejected: PASS
+Cross-core native reader joined: PASS
+Publisher core=0 reader core=1 native returned=42
+RX image unmapped only after reader join: PASS
+Publisher affinity restored: PASS
+PAL descriptor=0 native sync=0 (not managed)
+PAL diagnostic result=0; CORECLR BLOCKED: general descriptor semantics, GC suspension and JIT not implemented. No managed code executed.
+ALPHA STAGE: source-built runtime snapshot
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/System.Private.CoreLib.dll (5167104 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built runtime file: sdmc:/switch/waylith-alpha002-runtime/Probe.dll (4608 bytes expected)
+Runtime descriptor open: PASS
+Actual PAL read-only runtime snapshot: PASS
+Runtime descriptor close: PASS
+CoreCLR runtime SHA256 and RO mapping after close: PASS
+Runtime zero padding: PASS
+Runtime write promotion rejected: PASS
+Runtime RX promotion rejected: PASS
+Runtime writable alias rejected: PASS
+Runtime partial unmap rejected: PASS
+Runtime entire mapping released: PASS
+Exact source-built CoreCLR files mapped: PASS (data only, NOT assembly load)
+ALPHA STAGE: GC owned thread prerequisite
+CoreCLR actual PAL initialization hints: 0x32=1 0x33=1
+Owned worker create: 0
+GC checkpoint: before owned worker pause
+Owned worker pause rc=0x0 context rc=0x0 resume rc=0x0
+Context PC=0x887b550 SP=0x14e1edaf40; paused counter stable=1 resumed counter advanced=1
+Owned pause/context/resume/join prerequisite: PASS (native only; NOT runtime GC)
+ALPHA STAGE: owned game input preflight (read-only)
+Game input Version.txt: PASS (bytes=18)
+Game input RimWorld.dll: PASS (bytes=298496)
+Game input RimWorld.runtimeconfig.json: PASS (bytes=2172)
+Game input RimWorld.deps.json: PASS (bytes=80859)
+Game input Assets.zip: PASS (bytes=255683410)
+Game input header/presence check: PASS; no assembly loaded, no assets extracted.
+ALPHA STAGE: runtime gate: GC suspension, dynamic JIT, managed loader and engine integration not verified
+GAME BOOT BLOCKED: no managed/game execution. No game files changed.
+ALPHA STAGE: actual registry rendezvous
+Runtime registry duplicate refcount and foreign removal rejection: PASS
+Registry checkpoint: actual LibnxPauseRegisteredThread -> FlushProcessWriteBuffers -> resume
+Registry held worker stable=1 resumed advanced=1 context valid=1
+Registry checkpoint: rendezvous over both runnable workers
+Actual runtime registry pause/rendezvous/resume/refcounts/teardown: PASS (native only)
+ALPHA STAGE: exact native JIT staging
+SDK JIT create rc=0x0 backend=0
+Exact staged publication #1=0 #2=0 untouched neighbor=1 overwrite/bounds rejected=1
+JIT reader checkpoint: known ARM64 code, reader core=1; publication during lease rejected=1
+Staged RX returned 42,43 expected 42,43; reader joined before close
+Exact range staged native JIT publication: PASS (NOT CoreCLR JIT)
+ALPHA STAGE: awaiting user opt-in for guarded coreclr_initialize
+ALPHA STAGE: entering guarded coreclr_initialize; general executable allocation remains blocked
+ALPHA STAGE: GCWriteBarrier=3 requested; workstation GC, no barrier copy, guard retained
+ALPHA STAGE: Alpha015: pinned startup thread; only CoreLib Setup window permitted
+ALPHA STAGE: host property conversion
+ALPHA STAGE: host PAL initialization
+StackReservation size=1073741824 result=0x14cfc76000
+StackReservation size=135168 result=0x14c66d3000
+StackReservation size=1576960 result=0x14b554c000
+ALPHA STAGE: host CreateObject
+ALPHA STAGE: host Start / EEStartup
+ALPHA STAGE: EE executable allocator
+ALPHA STAGE: ExecutableAllocator: upstream double mapper unavailable; reservation-only fallback, executable guards remain armed
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14cfc80000
+VirtualProtect address=0x14cfc80000 size=4096 protect=20 result=0 error=50
+ALPHA STAGE: PASS: reserve-only PAL hint, RW data, RX rejected, release
+ALPHA STAGE: EE thread infrastructure
+ALPHA STAGE: EE call-counting stub configuration
+ALPHA STAGE: actual CallCountingStub generator: begin isolated 16 KiB RX / 16 KiB RW publication
+ALPHA STAGE: actual CallCountingStub generator image PASS; no thunk invoked or retained
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE thread manager
+ALPHA STAGE: EE thread manager: immutable upstream write-barrier mode
+ALPHA STAGE: EE static barrier selection PASS (RX only; not GC semantics)
+ALPHA STAGE: EE thread manager: stack guarantee / thread store
+ALPHA STAGE: EE thread manager returned PASS
+ALPHA STAGE: EE stack cookie: dedicated non-executable page
+ALPHA STAGE: GS cookie page: query rc=0x0 type=0x9 perm=0x3 attr=0x0
+ALPHA STAGE: GS cookie page RW->R rc=0x0; read-only readback=PASS
+ALPHA STAGE: EE stack cookie initialized and sealed RO PASS
+ALPHA STAGE: EE stub precode
+ALPHA STAGE: actual StubPrecode generator: begin isolated 16 KiB RX / 16 KiB RW publication
+ALPHA STAGE: actual StubPrecode generator image PASS; no thunk invoked or retained
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE FixupPrecode configuration (address-dependent data generator not tested)
+ALPHA STAGE: CreateTemplate: upstream null fallback; no mapping or code generation
+ALPHA STAGE: EE GC initialization
+NATIVE: GCReserve size=65536 align=65536 flags=0 node=65535
+NATIVE: GCReserve result=0x14cfc80000 size=65536 pool=536870912 committed=0 reserved=65536 svc=0 poisoned=0
+ALPHA STAGE: EE SystemDomain attach
+ALPHA STAGE: SystemDomain Attach: PrecodeStubManager
+ALPHA STAGE: SystemDomain Attach: JumpStubStubManager
+ALPHA STAGE: SystemDomain Attach: RangeSectionStubManager
+ALPHA STAGE: SystemDomain Attach: ILStubManager
+ALPHA STAGE: SystemDomain Attach: InteropDispatchStubManager
+ALPHA STAGE: SystemDomain Attach: StubLinkStubManager
+ALPHA STAGE: SystemDomain Attach: TailCallStubManager
+ALPHA STAGE: SystemDomain Attach: CallCountingStubManager
+ALPHA STAGE: SystemDomain Attach: locks
+ALPHA STAGE: SystemDomain Attach: placement construction / GlobalLoaderAllocator Init
+ALPHA STAGE: LoaderAllocator Init: reserve combined heaps
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14cfca0000
+ALPHA STAGE: LoaderAllocator Init: combined reserve returned
+ALPHA STAGE: LoaderAllocator Init: IL stub cache
+ALPHA STAGE: SystemDomain Attach: AppDomain Create
+ALPHA STAGE: AppDomain Create: allocation
+ALPHA STAGE: AppDomain Create: Init
+ALPHA STAGE: AppDomain Init: locks
+ALPHA STAGE: AppDomain Init: assembly cache
+ALPHA STAGE: AppDomain Init: global handle store
+ALPHA STAGE: AppDomain Init: type ID map
+ALPHA STAGE: AppDomain Init: virtual call stub manager
+ALPHA STAGE: LoaderAllocator: allocate virtual call stub manager
+ALPHA STAGE: LoaderAllocator: initialize virtual call stub manager
+ALPHA STAGE: VirtualCallStubManager Init: reserve indirection/cache heaps
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14cfcc0000
+ALPHA STAGE: AppDomain Init: returned
+ALPHA STAGE: AppDomain Create: default binder
+ALPHA STAGE: AppDomain Create: publish
+ALPHA STAGE: SystemDomain Attach: ReJitManager InitStatic
+ALPHA STAGE: EE SystemDomain Attach returned
+ALPHA STAGE: EE COMDelegate Init
+ALPHA STAGE: EE ExecutionManager Init
+ALPHA STAGE: EE JIT host
+ALPHA STAGE: EE JitHost Init returned
+ALPHA STAGE: EE JIT allocation helpers
+ALPHA STAGE: EE JIT write barrier helpers
+ALPHA STAGE: EE GC heap initialize
+NATIVE: GCReserve size=536870912 align=8192 flags=0 node=65535
+NATIVE: GCReserve result=0x14cfcd2000 size=536870912 pool=536870912 committed=4096 reserved=537067520 svc=0 poisoned=0
+NATIVE: GCReserve size=541976 align=0 flags=0 node=65535
+NATIVE: GCReserve result=0x14efcd3000 size=544768 pool=536870912 committed=4096 reserved=537612288 svc=0 poisoned=0
+ALPHA STAGE: GC set_region_gen_num: before ephemeral stomp
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=1 suspended=1 copy=0 atomics=0 ephemeral=[0x14d2400000,0x14d2800000) card=0x0 heapLow=0x0 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: GC set_region_gen_num: ephemeral stomp returned
+ALPHA STAGE: GC set_region_gen_num: before ephemeral stomp
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=1 suspended=1 copy=0 atomics=0 ephemeral=[0x14d2400000,0x14d2c00000) card=0x0 heapLow=0x0 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: GC set_region_gen_num: ephemeral stomp returned
+GC effective write-barrier flavor=3 card bytes=256 (classic expects 3 / 256)
+GC StompWriteBarrier op=2 suspended=1 copy=0 atomics=0 ephemeral=[0x14d2400000,0x14d2c00000) card=0x14ed333040 heapLow=0x14d0000000 regions=0x0 shift=0 bitwise=0
+ALPHA STAGE: EE GC classic write-barrier initialization; no code patch
+ALPHA STAGE: EE GC heap Initialize returned PASS (not managed execution)
+ALPHA STAGE: EE exception handling
+StackReservation size=1576960 result=0x14a530b000
+ALPHA STAGE: EE GC fully initialized
+CreateFile path=sdmc:/switch/System.Private.CoreLib.dll result=0xffffffffffffffff error=2
+CreateFile path=/switch/waylith-alpha002-runtime/System.Private.CoreLib.dll result=0x5c error=0
+NATIVE: PAL reserve hint=1 bytes=524288 align=65536 result=0x14efd60000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efdf0000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efe10000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efe30000
+ALPHA STAGE: StubPrecode: requesting owned RX and RW bank
+ALPHA STAGE: StubPrecode: verified process-owned RX/RW bank
+ALPHA STAGE: FixupPrecode: preparing targets before RX mapping
+ALPHA STAGE: FixupPrecode: verified 682 targets and RX/RW bank
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efe50000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efe70000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efe90000
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14efeb0000
+ALPHA STAGE: EE load system assemblies
+ALPHA STAGE: EE thread static data
+ALPHA STAGE: host CreateAppDomainWithManager
+ALPHA STAGE: CoreCLR: entering original AppContext.Setup call site
+ALPHA STAGE: RyuJIT: reserving isolated code heap
+RyuJIT exact RX offset=0 bytes=16 verified
+ALPHA STAGE: RyuJIT: personality jump verified
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=7
+RyuJIT exact RX offset=524288 bytes=112 verified
+RyuJIT exact RX offset=24 bytes=324 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06000acd hot=292 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14b094f000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=292
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=12
+RyuJIT exact RX offset=524400 bytes=192 verified
+RyuJIT exact RX offset=352 bytes=680 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009e2b hot=652 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x149f24f000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=652
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14f02e0000
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=8
+RyuJIT exact RX offset=524592 bytes=128 verified
+RyuJIT exact RX offset=1032 bytes=336 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009e49 hot=308 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14bd04f000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=308
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14f0300000
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=6
+RyuJIT exact RX offset=524720 bytes=96 verified
+RyuJIT exact RX offset=1368 bytes=436 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009bdf hot=400 unwind records=1 bytes=28
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14c151d000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=400
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=524816 bytes=32 verified
+RyuJIT exact RX offset=1808 bytes=248 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d26 hot=216 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x149febc000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=216
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=1
+RyuJIT exact RX offset=524848 bytes=16 verified
+RyuJIT exact RX offset=2056 bytes=136 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007df0 hot=104 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x1493432000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=104
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=1
+RyuJIT exact RX offset=524864 bytes=16 verified
+RyuJIT exact RX offset=2192 bytes=136 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007def hot=108 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14c60f4000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=108
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=524880 bytes=32 verified
+RyuJIT exact RX offset=2328 bytes=220 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d29 hot=188 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14c6dd6000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=188
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=4
+RyuJIT exact RX offset=524912 bytes=64 verified
+RyuJIT exact RX offset=2552 bytes=268 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009dde hot=240 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14cbb6b000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=240
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=1
+RyuJIT exact RX offset=524976 bytes=16 verified
+RyuJIT exact RX offset=2824 bytes=152 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x060005e1 hot=120 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14a1981000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=120
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=524992 bytes=32 verified
+RyuJIT exact RX offset=2976 bytes=232 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x060005e0 hot=200 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14b2f67000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=200
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14f0320000
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=11
+RyuJIT exact RX offset=525024 bytes=176 verified
+RyuJIT exact RX offset=3208 bytes=804 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009dd4 hot=768 unwind records=1 bytes=28
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x149d997000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=768
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=1
+RyuJIT exact RX offset=525200 bytes=16 verified
+RyuJIT exact RX offset=4016 bytes=144 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d0e hot=112 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x1510b4e000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=112
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=3
+RyuJIT exact RX offset=525216 bytes=48 verified
+RyuJIT exact RX offset=4184 bytes=264 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d0f hot=232 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x15110d5000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=232
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=7
+RyuJIT exact RX offset=525264 bytes=112 verified
+RyuJIT exact RX offset=4448 bytes=516 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009fe8 hot=476 unwind records=1 bytes=32
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14a6644000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=476
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=11
+RyuJIT exact RX offset=525376 bytes=176 verified
+RyuJIT exact RX offset=4968 bytes=292 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009fe9 hot=264 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x149e884000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=264
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=525552 bytes=32 verified
+RyuJIT exact RX offset=5264 bytes=80 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06002282 hot=56 unwind records=1 bytes=16
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14bb057000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=56
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=525584 bytes=32 verified
+RyuJIT exact RX offset=5344 bytes=84 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x0600228b hot=60 unwind records=1 bytes=16
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x149c5e9000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=60
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=5
+RyuJIT exact RX offset=525616 bytes=80 verified
+RyuJIT exact RX offset=5432 bytes=452 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d0b hot=416 unwind records=1 bytes=28
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14cc07b000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=416
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=525696 bytes=32 verified
+RyuJIT exact RX offset=5888 bytes=236 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06007d05 hot=204 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14c4fc2000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=204
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=525728 bytes=32 verified
+RyuJIT exact RX offset=6128 bytes=236 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x0600087c hot=204 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14a249e000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=204
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+NATIVE: PAL reserve hint=1 bytes=65536 align=65536 result=0x14f0340000
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=14
+RyuJIT exact RX offset=525760 bytes=224 verified
+RyuJIT exact RX offset=6392 bytes=816 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06001d55 hot=784 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14bb96d000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=760
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=2
+RyuJIT exact RX offset=525984 bytes=32 verified
+RyuJIT exact RX offset=7208 bytes=96 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06000840 hot=68 unwind records=1 bytes=20
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14ab334000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=68
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=7
+RyuJIT exact RX offset=526016 bytes=112 verified
+RyuJIT exact RX offset=7320 bytes=584 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06001d4f hot=552 unwind records=1 bytes=24
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14b579f000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=552
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: RyuJIT: method reserved; compiler writing private data
+ALPHA STAGE: RyuJIT: bound method and private BRANCH26 pool
+RyuJIT verified BRANCH26 relocations=16
+RyuJIT exact RX offset=526128 bytes=256 verified
+RyuJIT exact RX offset=7928 bytes=1368 verified
+ALPHA STAGE: RyuJIT: branch and jump stub RX readback PASS
+ALPHA STAGE: RyuJIT: method bytes verified before nibble map
+CoreCLR method token=0x06009e4a hot=1332 unwind records=1 bytes=28
+ALPHA STAGE: CoreCLR: checking ARM64 unwind records
+ALPHA STAGE: CoreCLR: method lookup and ARM64 unwind layout PASS
+ALPHA STAGE: CoreCLR: synchronizing pinned native reader; data checks only
+StackReservation size=135168 result=0x14c03f7000
+CoreCLR reader mask=0x3f allowed=0x3f JIT reported bytes=1332
+ALPHA STAGE: CoreCLR: all allowed cores native readback PASS
+ALPHA STAGE: CoreCLR: verified entry ready for PublishFinalCodeAddress; no return inferred
+ALPHA STAGE: CoreCLR: prestub returning external RX dispatch target
+ALPHA STAGE: BLOCKED: ExecutableAllocator::MapRW
+NATIVE: abort code=0
+NATIVE: NativeFrame 0 return=8008718
+NATIVE: NativeFrame 1 return=81b7dc4
+NATIVE: NativeFrame 2 return=819c430
+NATIVE: NativeFrame 3 return=819c6a0
+NATIVE: NativeFrame 4 return=80ca6cc
+NATIVE: NativeFrame 5 return=80cc69c
+NATIVE: NativeFrame 6 return=80ccad0
+NATIVE: NativeFrame 7 return=82acc34
+NATIVE: NativeFrame 8 return=8122c10
+NATIVE: NativeFrame 9 return=8122de0
+NATIVE: NativeFrame 10 return=211cbbb7a4
+NATIVE: NativeFrame 11 return=211cbbd0e4
+NATIVE: NativeFrame 12 return=211cbbb0f8
+NATIVE: NativeFrame 13 return=8194ec4
+NATIVE: NativeFrame 14 return=80e2e50
+NATIVE: NativeFrame 15 return=80e3760
+NATIVE: NativeFrame 16 return=801e810
+NATIVE: NativeFrame 17 return=8008d78
+NATIVE: NativeFrame 18 return=8003400
+NATIVE: NativeFrame 19 return=8008720
+NATIVE: _exit code=1
+NATIVE: NativeFrame 0 return=8008770
+NATIVE: NativeFrame 1 return=88b0af8
+NATIVE: NativeFrame 2 return=800871c
+NATIVE: NativeFrame 3 return=81b7dc4
+NATIVE: NativeFrame 4 return=819c430
+NATIVE: NativeFrame 5 return=819c6a0
+NATIVE: NativeFrame 6 return=80ca6cc
+NATIVE: NativeFrame 7 return=80cc69c
+NATIVE: NativeFrame 8 return=80ccad0
+NATIVE: NativeFrame 9 return=82acc34
+NATIVE: NativeFrame 10 return=8122c10
+NATIVE: NativeFrame 11 return=8122de0
+NATIVE: NativeFrame 12 return=211cbbb7a4
+NATIVE: NativeFrame 13 return=211cbbd0e4
+NATIVE: NativeFrame 14 return=211cbbb0f8
+NATIVE: NativeFrame 15 return=8194ec4
+NATIVE: NativeFrame 16 return=80e2e50
+NATIVE: NativeFrame 17 return=80e3760
+NATIVE: NativeFrame 18 return=801e810
+NATIVE: NativeFrame 19 return=8008d78
+NATIVE: NativeFrame 20 return=8003400
+NATIVE: NativeFrame 21 return=8008720

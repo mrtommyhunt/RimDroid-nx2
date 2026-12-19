@@ -1,0 +1,138 @@
+0x0000000000008714
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92
+0x00000000001b7dc0
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:900
+0x000000000019c42c
+ExecutableWriterHolderNoLog<CodeHeader>::ExecutableWriterHolderNoLog(CodeHeader*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/inc/executableallocator.h:343 (discriminator 1)
+EEJitManager::AllocCodeFragmentBlock(unsigned long, unsigned int, LoaderAllocator*, StubCodeBlockKind)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:3481 (discriminator 1)
+0x000000000019c69c
+CodeFragmentHeap::RealAllocAlignedMem(unsigned long, unsigned int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:2278 (discriminator 1)
+0x00000000000ca6c8
+VirtualCallStubManager::GenerateLookupStub(unsigned long, unsigned long)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:3079
+0x00000000000cc698
+VirtualCallStubManager::GetCallStub(DispatchToken)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:1147 (discriminator 1)
+0x00000000000ccacc
+GenerateDispatchStubCellEntrySlot(LoaderAllocator*, TypeHandle, int, LCGMethodResolver*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:116
+0x00000000002acc30
+Dictionary::PopulateEntry(MethodDesc*, MethodTable*, void*, int, void***, unsigned int, Module*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/genericdict.cpp:1080
+0x0000000000122c0c
+GenericHandleWorkerCore(MethodDesc*, MethodTable*, void*, unsigned int, Module*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jithelpers.cpp:563
+0x0000000000122ddc
+GenericHandleWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jithelpers.cpp:590
+0x0000002114bbb7a0
+??
+??:0
+0x0000002114bbd0e0
+??
+??:0
+0x0000002114bbb0f4
+??
+??:0
+0x0000000000194ec0
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+0x00000000000e2e4c
+CallDescrWorkerWithHandler(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:65
+0x00000000000e375c
+MethodDescCallSite::CallTargetWorker(unsigned long const*, unsigned long*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:552
+0x000000000001e80c
+MethodDescCallSite::Call(unsigned long const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.h:446
+CorHost2::CreateAppDomainWithManager(char16_t const*, unsigned int, char16_t const*, char16_t const*, int, char16_t const**, char16_t const**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/corhost.cpp:588
+0x0000000000008d74
+coreclr_initialize
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/dlls/mscoree/exports.cpp:317 (discriminator 2)
+0x00000000000033fc
+main
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/main.cpp:222
+0x000000000000871c
+__wrap_abort
+:?
+0x000000000000876c
+__wrap__exit
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:94
+0x00000000008b0af4
+abort
+??:?
+0x0000000000008718
+__wrap_abort
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/trace.cpp:92 (discriminator 1)
+0x00000000001b7dc0
+WaylithStopExecutable
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:13
+ExecutableAllocator::MapRW(void*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/utilcode/executableallocator.cpp:900
+0x000000000019c42c
+ExecutableWriterHolderNoLog<CodeHeader>::ExecutableWriterHolderNoLog(CodeHeader*, unsigned long, ExecutableAllocator::CacheableMapping)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/inc/executableallocator.h:343 (discriminator 1)
+EEJitManager::AllocCodeFragmentBlock(unsigned long, unsigned int, LoaderAllocator*, StubCodeBlockKind)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:3481 (discriminator 1)
+0x000000000019c69c
+CodeFragmentHeap::RealAllocAlignedMem(unsigned long, unsigned int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/codeman.cpp:2278 (discriminator 1)
+0x00000000000ca6c8
+VirtualCallStubManager::GenerateLookupStub(unsigned long, unsigned long)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:3079
+0x00000000000cc698
+VirtualCallStubManager::GetCallStub(DispatchToken)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:1147 (discriminator 1)
+0x00000000000ccacc
+GenerateDispatchStubCellEntrySlot(LoaderAllocator*, TypeHandle, int, LCGMethodResolver*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/virtualcallstub.cpp:116
+0x00000000002acc30
+Dictionary::PopulateEntry(MethodDesc*, MethodTable*, void*, int, void***, unsigned int, Module*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/genericdict.cpp:1080
+0x0000000000122c0c
+GenericHandleWorkerCore(MethodDesc*, MethodTable*, void*, unsigned int, Module*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jithelpers.cpp:563
+0x0000000000122ddc
+GenericHandleWorker
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/jithelpers.cpp:590
+0x0000002114bbb7a0
+??
+??:0
+0x0000002114bbd0e0
+??
+??:0
+0x0000002114bbb0f4
+??
+??:0
+0x0000000000194ec0
+CallDescrWorkerInternal
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/arm64/calldescrworkerarm64.S:71
+0x00000000000e2e4c
+CallDescrWorkerWithHandler(CallDescrData*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:65
+0x00000000000e375c
+MethodDescCallSite::CallTargetWorker(unsigned long const*, unsigned long*, int)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.cpp:552
+0x000000000001e80c
+MethodDescCallSite::Call(unsigned long const*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/callhelpers.h:446
+CorHost2::CreateAppDomainWithManager(char16_t const*, unsigned int, char16_t const*, char16_t const*, int, char16_t const**, char16_t const**, unsigned int*)
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/vm/corhost.cpp:588
+0x0000000000008d74
+coreclr_initialize
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/dlls/mscoree/exports.cpp:317 (discriminator 2)
+0x00000000000033fc
+main
+/tmp/sdk-source/artifacts/sources/net10-coreclr/src/coreclr/pal/tests/libnx/host/main.cpp:222
+0x000000000000871c
+__wrap_abort
+:?
