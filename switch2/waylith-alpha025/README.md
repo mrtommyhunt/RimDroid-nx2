@@ -11,3 +11,7 @@ Pushes to switch2/waylith-alpha025 automatically choose fast for changes limited
 Existing Alpha024 installation: copy Waylith-Alpha025.nro from the NRO update to /switch/ and press X in full-memory mode. Keep the old executable. No game restaging is required. Use the matching full archive for debugging symbols. Desktop tool archives unpack with prepare/Prepare.dll. Never upload commercial files.
 
 Cache statistics are in the build logs. Cold builds include cache population. Cache eviction and toolchain changes can cause a cold rebuild.
+
+For a read-only report on Vulkan loader writes, run the following from the extracted desktop tool folder. This does not copy or patch the game.
+
+    dotnet prepare/Prepare.dll --inspect "/path/to/RimWorld"

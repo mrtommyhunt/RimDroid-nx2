@@ -149,8 +149,16 @@ static class Prepare {
                 var init=type.Methods.Single(x=>x.IsConstructor && x.IsStatic);
                 var calls=init.Body.Instructions.Where(i=>i.Operand is MethodReference r &&
                     r.Name=="GetExport" && i.Previous?.Operand as string=="vkGetInstanceProcAddr").ToList();
-                Console.WriteLine($"Alpha024 Vulkan lookup count={calls.Count} handlers={init.Body.ExceptionHandlers.Count}");
+                Console.WriteLine($"Alpha025 Vulkan lookup count={calls.Count} handlers={init.Body.ExceptionHandlers.Count}");
                 foreach(var call in calls){
+                    var start=init.Body.Instructions.FirstOrDefault(i=>i.Operand is MethodReference m && m.Name=="IsWindows");
+                    if(start!=null && start.Offset<call.Offset){
+                        foreach(var op in init.Body.Instructions.Where(i=>i.Offset>=start.Offset && i.Offset<call.Offset &&
+                                (i.OpCode.Code==Code.Stsfld || i.OpCode.Code==Code.Stfld || i.OpCode.Code==Code.Starg || i.OpCode.Code==Code.Starg_S))){
+                            var field=op.Operand as FieldReference;
+                            Console.WriteLine($"Loader write at {op.Offset:x4} {op.OpCode.Name} target={field?.Name ?? "argument"} type={field?.FieldType.FullName} previous={op.Previous?.OpCode.Name} following={op.Next?.OpCode.Name}");
+                        }
+                    }
                     var next=call.Next;
                     Console.WriteLine($"Result={((MethodReference)call.Operand).ReturnType.FullName} next={next?.OpCode.Name} following={next?.Next?.OpCode.Name}");
                     if(next?.Operand is MethodReference c)
