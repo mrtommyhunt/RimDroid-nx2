@@ -283,6 +283,21 @@ jobs:
           ' 2>&1 | tee coreclr-alpha025-source-build.log
         env:
           SDK_COMMIT: "da840208eb6501c971a254bd6967500a58c4010f"
+      - name: Record runtime payload and compiler reuse
+        run: |
+          set -euo pipefail
+          cd coreclr-alpha025-output
+          {
+            echo "### Switch 2 diagnostic host"
+            echo "Commit $GITHUB_SHA (mode $MODE)"
+            echo "Uses Alpha024 staging. No Colony-NX installer host.zip is produced."
+            echo '~~~'
+            grep -E 'Cacheable calls:|Hits:|Misses:' ../coreclr-alpha025-source-build.log || true
+            find . -type f \( -name "*.nro" -o -name "*.dll" -o -name "*.zip" \) -printf '%s %p\n' | sort -k2
+            echo '~~~'
+          } | tee RUNTIME-INVENTORY.md >> "$GITHUB_STEP_SUMMARY"
+          sha256sum ./RUNTIME-INVENTORY.md >> SHA256SUMS
+          sha256sum -c SHA256SUMS
       - name: Package NRO update
         run: |
           mkdir update
