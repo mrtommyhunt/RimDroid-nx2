@@ -99,10 +99,10 @@ extern "C" void Rd14Stop(uintptr_t);
     {
         auto fn=rdHeader->GetUnwindInfo(idx);
         size_t limit=(idx+1<m_usedUnwindInfos)?
-            RUNTIME_FUNCTION__GetUnwindInfoAddress(rdHeader->GetUnwindInfo(idx+1)):
+            rdHeader->GetUnwindInfo(idx+1)->UnwindData:
             (TADDR)m_theUnwindBlock-m_moduleBase+m_usedUnwindSize;
         Rd14Record(m_moduleBase,RUNTIME_FUNCTION__BeginAddress(fn),
-            RUNTIME_FUNCTION__GetUnwindInfoAddress(fn),limit,ExecutionManager::GetCLRPersonalityRoutineValue());
+            fn->UnwindData,limit,ExecutionManager::GetCLRPersonalityRoutineValue());
     }
 #endif''')
     s=once(s,a,a+'''
