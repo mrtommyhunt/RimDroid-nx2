@@ -280,6 +280,7 @@ jobs:
             strings /work/coreclr-alpha025-output/example/coreclr-host-probe.elf | grep -F "BLOCKED: GC write-barrier region/mutable semantics unaudited"
 
             (cd /work/coreclr-alpha025-output && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+            chown -R "$(stat -c %u:%g /work)" /work/coreclr-alpha025-output
           ' 2>&1 | tee coreclr-alpha025-source-build.log
         env:
           SDK_COMMIT: "da840208eb6501c971a254bd6967500a58c4010f"
