@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 class Sample {
  static void Require(bool b){if(!b)throw new Exception("view assertion");}
  static unsafe void Main(){
-    string p=Path.GetTempFileName();
+    string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".zip");
     try{
         using(var zip=ZipFile.Open(p,ZipArchiveMode.Create)){
             using var stream=zip.CreateEntry("demo",CompressionLevel.NoCompression).Open();
