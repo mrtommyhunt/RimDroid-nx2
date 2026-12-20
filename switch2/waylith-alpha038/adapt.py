@@ -37,7 +37,9 @@ edit(vm,a,guard+'''    if(GetThread()!=GetFinalizerThread()) abort();
 with bank.open('a') as out:
     out.write((here/'finalizer.inc').read_text())
 a='extern "C" void Rd35Compile(const char* assembly,const char* method,unsigned token){'
-edit(bank,a,(here/'status.inc').read_text()+'\n'+a+'\n    rd38Progress(assembly,method);')
+anchor='static int32_t rd37Folder('
+edit(bank,anchor,(here/'status.inc').read_text()+'\n'+anchor)
+edit(bank,a,a+'\n    rd38Progress(assembly,method);')
 edit(main,'        consoleExit(nullptr);','''        Rd38ConsoleLifetime display38;
         if(rd22Game && attempt){
             rd38DisplayOwner=threadGetCurHandle();
