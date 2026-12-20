@@ -215,6 +215,9 @@ jobs:
           git init -q imgui57
           git -C imgui57 fetch -q --depth=1 https://github.com/ocornut/imgui.git 031a18c417158427217bc5890e0ec0cb7e7b4b63
           git -C imgui57 checkout -q --detach FETCH_HEAD
+          # Match the addressable 32-bit mouse button field in the managed layout.
+          grep -F 'ActiveIdMouseButton : 8;' imgui57/imgui_internal.h
+          sed -i 's/ActiveIdMouseButton : 8;/ActiveIdMouseButton;/' imgui57/imgui_internal.h
           git init -q ft57
           git -C ft57 fetch -q --depth=1 https://github.com/freetype/freetype.git 42608f77f20749dd6ddc9e0536788eaad70ea4b5
           git -C ft57 checkout -q --detach FETCH_HEAD

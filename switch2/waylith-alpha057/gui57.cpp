@@ -10,6 +10,9 @@
 extern "C" void WaylithStartupTrace(const char*);
 static_assert(IMGUI_VERSION_NUM==19220 && sizeof(ImWchar)==4 && sizeof(ImDrawIdx)==2);
 static_assert(sizeof(ImGuiIO)==3064 && sizeof(ImGuiPlatformIO)==328);
+static_assert(offsetof(ImGuiContext,ActiveIdMouseButton)==5640);
+static_assert(offsetof(ImGuiContext,ActiveIdClickOffset)==5644);
+static_assert(offsetof(ImGuiContext,TempKeychordName)==11256);
 static_assert(sizeof(ImGuiContext)==11320 && offsetof(ImGuiContext,ActiveIdWindow)==5656);
 static_assert(sizeof(ImDrawData)==72 && sizeof(ImDrawList)==224 && sizeof(ImDrawCmd)==72 && sizeof(ImDrawVert)==20);
 static_assert(sizeof(ImFontAtlas)==736 && sizeof(ImFontGlyph)==44 && sizeof(ImFontBaked)==104 && sizeof(ImTextureData)==88);
