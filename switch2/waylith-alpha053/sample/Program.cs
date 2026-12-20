@@ -13,6 +13,20 @@ class Sample {
             stream.Write(new byte[2200000]);
         }
         var bytes=File.ReadAllBytes(p);
+        using(var stream=File.OpenRead(p)){
+            stream.Position=17;
+            using(var fm=MemoryMappedFile.CreateFromFile(stream,null,0,MemoryMappedFileAccess.Read,HandleInheritability.None,true))
+            using(var fv=fm.CreateViewAccessor(0,64,MemoryMappedFileAccess.Read))
+                Require(fv.ReadByte(1)==bytes[1] && stream.Position==17);
+            Require(stream.CanRead);
+            using(var fm=MemoryMappedFile.CreateFromFile(stream,null,0,MemoryMappedFileAccess.Read,HandleInheritability.None,false)){
+                using var view=fm.CreateViewAccessor(0,32,MemoryMappedFileAccess.Read);
+                Require(view.ReadByte(0)==bytes[0]);
+            }
+            Require(!stream.CanRead);
+        }
+        using(var fm=MemoryMappedFile.CreateFromFile(p,FileMode.Open,null,0,MemoryMappedFileAccess.Read))
+        using(var view=fm.CreateViewAccessor(0,32,MemoryMappedFileAccess.Read))Require(view.ReadByte(0)==bytes[0]);
         using var f=File.OpenHandle(p);
         using var map=MemoryMappedFile.CreateFromFile(f,null,0,MemoryMappedFileAccess.Read,HandleInheritability.None,true);
         try{map.CreateViewAccessor(0,10,MemoryMappedFileAccess.ReadWrite);throw new Exception();}catch(NotSupportedException){}

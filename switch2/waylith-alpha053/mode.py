@@ -5,8 +5,8 @@ def select(request,paths):
     if request in ('fast','incremental','full'):
         return request
     # Unavailable history and changes to workflow/native inputs require a native build.
-    if paths and all(p.startswith(b'switch2/waylith-alpha053/prepare/') or
-                     p==b'switch2/waylith-alpha053/README.md' for p in paths):
+    if paths and all(p.startswith((b'switch2/waylith-alpha053/prepare/',b'switch2/waylith-alpha053/maps/',b'switch2/waylith-alpha053/sample/')) or
+                     p in (b'switch2/waylith-alpha053/README.md',b'switch2/waylith-alpha053/mode.py') for p in paths):
         return 'fast'
     return 'incremental'
 

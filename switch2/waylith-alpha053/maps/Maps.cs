@@ -27,7 +27,21 @@ namespace System.IO.MemoryMappedFiles {
     readonly SafeFileHandle file;
     readonly long length;
     readonly bool leave;
+    FileStream stream;
     bool closed;
+    public static MemoryMappedFile CreateFromFile(FileStream fileStream,string mapName,long capacity,MemoryMappedFileAccess access,HandleInheritability inheritability,bool leaveOpen){
+        ArgumentNullException.ThrowIfNull(fileStream);
+        if(!fileStream.CanRead || !fileStream.CanSeek)throw new ArgumentException("Readable seekable stream required");
+        var map=CreateFromFile(fileStream.SafeFileHandle,mapName,capacity,access,inheritability,leaveOpen);
+        map.stream=fileStream;
+        return map;
+    }
+    public static MemoryMappedFile CreateFromFile(string path,FileMode mode,string mapName,long capacity,MemoryMappedFileAccess access){
+        if(mode!=FileMode.Open || access!=MemoryMappedFileAccess.Read)throw new NotSupportedException("Read-only open required");
+        var f=File.OpenRead(path);
+        try{return CreateFromFile(f,mapName,capacity,access,HandleInheritability.None,false);}
+        catch{f.Dispose();throw;}
+    }
     MemoryMappedFile(SafeFileHandle f,long n,bool keep){file=f;length=n;leave=keep;}
     public static MemoryMappedFile CreateFromFile(SafeFileHandle fileHandle,string mapName,long capacity,MemoryMappedFileAccess access,HandleInheritability inheritability,bool leaveOpen){
         if(access!=MemoryMappedFileAccess.Read || mapName!=null || inheritability!=HandleInheritability.None)
@@ -45,7 +59,9 @@ namespace System.IO.MemoryMappedFiles {
         if(size>512L*1024*1024)throw new NotSupportedException("Alpha053 view exceeds 512 MiB");
         return new MemoryMappedViewAccessor(file,offset,size);
     }
-    public void Dispose(){if(!closed && !leave)file.Dispose();closed=true;}
+    public void Dispose(){if(closed)return;closed=true;
+        if(!leave){if(stream!=null)stream.Dispose();else file.Dispose();}
+        GC.KeepAlive(stream);}
  }
  public sealed class MemoryMappedViewAccessor : UnmanagedMemoryAccessor {
     readonly SafeMemoryMappedViewHandle view;
