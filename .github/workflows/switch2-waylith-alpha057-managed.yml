@@ -24,6 +24,7 @@ jobs:
           mv output.dll sim/Fixture.dll
           dotnet sim/Fixture.dll
           if dotnet tool/Check57.dll --test sim/Fixture.dll bad.dll libslang.so; then exit 1; fi
+          unzip -p ~/.nuget/packages/dnlib/4.5.0/dnlib.4.5.0.nupkg '*.nuspec' > tool/dnlib.nuspec
           cp switch2/waylith-alpha022/Cecil-LICENSE.txt tool/
           (cd tool && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4

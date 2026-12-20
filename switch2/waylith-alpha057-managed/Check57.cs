@@ -73,8 +73,15 @@ static class Check57{
         .Where(m=>m.HasBody && m.ReturnType.FullName=="System.String").SelectMany(m=>m.Body.Instructions)
         .Where(i=>i.OpCode==OpCodes.Call && i.Operand is MethodReference f && f.FullName=="System.String Brutal.SlangApi.Slang::GetBuildTagString()" && !f.HasThis).ToArray();
     Need(sites.Length==1,"Unexpected shader cache key query count: "+sites.Length);
-    sites[0].OpCode=OpCodes.Ldstr;sites[0].Operand=tag;
-    a.Write(dst);
+    var caller=a.GetTypes().SelectMany(t=>t.Methods).Single(x=>x.HasBody && x.Body.Instructions.Contains(sites[0]));
+    using var native=dnlib.DotNet.ModuleDefMD.Load(src);
+    var body=native.ResolveMethod(caller.MetadataToken.RID).Body;
+    var at=body.Instructions.Single(i=>i.Offset==sites[0].Offset);
+    Need(at.OpCode==dnlib.DotNet.Emit.OpCodes.Call && at.Operand is dnlib.DotNet.IMethod method && method.Name=="GetBuildTagString","Compiler call changed");
+    at.OpCode=dnlib.DotNet.Emit.OpCodes.Ldstr;at.Operand=tag;
+    var options=new dnlib.DotNet.Writer.ModuleWriterOptions(native);
+    options.MetadataOptions.Flags|=dnlib.DotNet.Writer.MetadataFlags.PreserveAll;
+    native.Write(dst,options);
     using var verify=ModuleDefinition.ReadModule(dst);
     foreach(var (id,name) in tokens)Need((verify.LookupToken(id) as MethodDefinition)?.FullName==name,"Token mismatch: "+name);
  }
