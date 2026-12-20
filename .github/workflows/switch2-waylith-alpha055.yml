@@ -29,9 +29,10 @@ jobs:
           cmp checked verified/assemblies.sha256
           if dotnet tool/Update.dll sim invalid; then exit 1; fi
           cp "$src/README.md" switch2/waylith-alpha022/Cecil-LICENSE.txt tool/
+          unzip -p ~/.nuget/packages/dnlib/4.5.0/dnlib.4.5.0.nupkg '*.nuspec' > tool/dnlib.nuspec
           (cd tool && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: waylith-alpha055-managed
+          name: waylith-alpha055b-managed
           path: tool/
           if-no-files-found: error

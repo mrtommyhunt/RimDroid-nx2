@@ -6,58 +6,6 @@ using System.Security.Cryptography;
 static class Update {
  static void Require(bool ok,string msg){if(!ok)throw new InvalidDataException(msg);}
  static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
- static void Boot(ModuleDefinition m){
-    var boot=m.GetType("RimWorldWaylith.Bootstrap")?.Methods.SingleOrDefault(x=>x.Name=="Initialize" && x.Parameters.Count==1 && x.ReturnType.FullName=="System.Void");
-    Require(boot?.HasBody==true,"Bootstrap.Initialize signature mismatch");
-    var code=boot.Body.Instructions;
-    Instruction Site(string name,OpCode op){
-        var hits=code.Where(i=>i.OpCode==op && i.Operand is MethodReference r && r.Name==name && (name!="Install" || r.DeclaringType.FullName=="RimWorldWaylith.PrepatcherCompat")).ToArray();
-        Require(hits.Length==1,"Expected one "+name+" in Bootstrap.Initialize, found "+hits.Length);
-        var r=(MethodReference)hits[0].Operand;
-        Require(!r.HasThis && r.ReturnType.FullName=="System.Void","Unexpected callback "+r.FullName);
-        return hits[0];
-    }
-    var eager=Site("Install",OpCodes.Call);
-    var load=Site("ProcessModAssemblies",OpCodes.Ldftn);
-    var tick=Site("ApplyPendingAtFrameBoundary",OpCodes.Ldftn);
-    var setup=(MethodReference)eager.Operand;
-    var process=(MethodReference)load.Operand;
-    var poll=(MethodReference)tick.Operand;
-    Require(setup.DeclaringType.FullName=="RimWorldWaylith.PrepatcherCompat" && !setup.HasParameters &&
-            process.DeclaringType.FullName==setup.DeclaringType.FullName && !poll.HasParameters &&
-            process.Parameters.Count==1 && process.Parameters[0].ParameterType.FullName=="System.Collections.Generic.IReadOnlyList`1<System.Reflection.Assembly>","Unsupported mod callback shape");
-    var shim=new TypeDefinition("WaylithPort","DeferredMods55",TypeAttributes.Abstract|TypeAttributes.Sealed|TypeAttributes.NotPublic,m.TypeSystem.Object);
-    m.Types.Add(shim);
-    var enabled=new FieldDefinition("Loaded",FieldAttributes.Static|FieldAttributes.Private,m.TypeSystem.Boolean);
-    shim.Fields.Add(enabled);
-    var list=(GenericInstanceType)process.Parameters[0].ParameterType;
-    var source=new TypeReference("System.Collections.Generic","IReadOnlyCollection`1",m,list.ElementType.Scope);
-    source.GenericParameters.Add(new GenericParameter("T",source));
-    var collection=new GenericInstanceType(source);
-    collection.GenericArguments.Add(list.GenericArguments[0]);
-    var length=new MethodReference("get_Count",m.TypeSystem.Int32,collection){HasThis=true};
-    foreach(var point in new[]{tick,load}){
-        bool loading=point==load;
-        var bridge=new MethodDefinition(loading?"BindIfPresent":"PollIfLoaded",MethodAttributes.Static|MethodAttributes.Assembly,m.TypeSystem.Void);
-        shim.Methods.Add(bridge);
-        var il=bridge.Body.GetILProcessor();
-        var finish=Instruction.Create(OpCodes.Ret);
-        if(loading){
-            bridge.Parameters.Add(new ParameterDefinition(list));
-            il.Emit(OpCodes.Ldarg_0);il.Emit(OpCodes.Brfalse,finish);
-            il.Emit(OpCodes.Ldarg_0);il.Emit(OpCodes.Callvirt,length);
-            il.Emit(OpCodes.Brfalse,finish);
-            il.Emit(OpCodes.Ldarg_0);il.Emit(OpCodes.Call,process);
-            il.Emit(OpCodes.Ldc_I4_1);il.Emit(OpCodes.Stsfld,enabled);
-        }else{
-            il.Emit(OpCodes.Ldsfld,enabled);il.Emit(OpCodes.Brfalse,finish);il.Emit(OpCodes.Call,poll);
-        }
-        il.Append(finish);
-        point.Operand=bridge;
-    }
-    eager.OpCode=OpCodes.Nop;eager.Operand=null;
-    Console.WriteLine("Alpha055 deferred mod startup, original nonempty callback retained");
- }
  static void Clock(ModuleDefinition m){
     var t=m.GetType("Waylith.Profiling.ProfilerClock");
     var stamp=t?.Methods.SingleOrDefault(x=>x.Name=="GetTimestamp" && x.IsStatic && !x.HasParameters && x.ReturnType.FullName=="System.Int64");
@@ -103,15 +51,16 @@ static class Update {
         var tokens=m.GetTypes().SelectMany(t=>t.Methods).Select(x=>(x.MetadataToken,x.FullName)).ToArray();
         if(file=="RimWorld.dll"){
             Require(m.Assembly.Name.Version==new Version(1,7,5028,893) && m.EntryPoint?.FullName=="System.Int32 RimWorldWaylith.Program::Main(System.String[])","Expected RimWorld 1.7.5028 rev893");
-            Boot(m);
+            Bootstrap55.Write(In(file),Path.Combine(tmp,file));
         }else{
             Require(m.AssemblyReferences.Any(x=>x.Name=="Waylith.ReadOnlyMaps"),"Expected Alpha053b asset reader");
             Clock(m);
         }
         var output=Path.Combine(tmp,file);
-        m.Write(output);
+        if(file=="Waylith.dll")m.Write(output);
         using var verified=Read(output);
         foreach(var (token,name) in tokens)Require((verified.LookupToken(token) as MethodDefinition)?.FullName==name,"Method token changed "+name);
+        if(file=="RimWorld.dll")Require(verified.EntryPoint?.MetadataToken==m.EntryPoint.MetadataToken,"Entry token changed");
         int rows=verified.GetTypes().Sum(t=>t.Methods.Count);
         lines[id]=$"{Hash(output)} {new FileInfo(output).Length} {rows} {file}";
     }

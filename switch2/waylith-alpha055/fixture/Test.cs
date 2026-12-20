@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Collections.Generic;
 namespace RimWorldWaylith;
 static class Bootstrap {
+    public static Func<int> Nested=()=>55;
     public static Action Tick;
     public static Action<IReadOnlyList<Assembly>> Load;
     public static void Initialize(string[] args){
@@ -19,6 +20,7 @@ static class PrepatcherCompat {
 }
 static class Program {
     static int Main(string[] args){
+        if(Bootstrap.Nested()!=55)return 4;
         Bootstrap.Initialize(args); Bootstrap.Tick(); Bootstrap.Load(Array.Empty<Assembly>()); Bootstrap.Tick();
         if(PrepatcherCompat.Calls!=0)return 1;
         Bootstrap.Load(new[]{typeof(Program).Assembly});Bootstrap.Tick();
