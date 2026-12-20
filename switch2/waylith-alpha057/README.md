@@ -1,0 +1,5 @@
+# Alpha057 graphics host
+
+Use Alpha055b managed files with the original Alpha053b read-only asset reader. Install the NRO and matching fixtures in sd:/switch/. Keep both the Alpha022 runtime and Alpha030 game folder intact. Launch with X without mods. Preserve rimdroid-nx2-waylith.log and switch/waylith-alpha057-console.log.
+
+The UI binding contracts follow the public Lazzarov/Colony-NX port/platform/graphics/ui reference at 1723ccb8bb921f1dca72702fb5919a31738a7a5d. Dear ImGui 1.92.2 docking and FreeType 2.13.3 are built from source. Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved. See the included licenses. No games or shader caches bundled. The native host does not include Slang. Desktop tests do not verify Waylith ABI or Switch presentation.
