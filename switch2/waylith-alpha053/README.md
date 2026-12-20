@@ -1,0 +1,5 @@
+# Alpha053 for Kaihen
+
+Extract the update on the Mac. Run dotnet prepare/Prepare.dll with the original Linux 1.7.5028 rev893 game directory and a fresh output directory. Check for VI adapter staged and Alpha053 read-only asset mapping staged. For a matching Alpha052 install prepared from the same game files, merge Alpha053-update/waylith-alpha030-game into sd:/switch/waylith-alpha030-game, transferring assemblies.sha256 last. Back up the previous Waylith.dll and assemblies.sha256 first. Otherwise use the complete generated switch folder. Install Waylith-Alpha053.nro and waylith-alpha053-fixtures under sd:/switch/. Keep waylith-alpha022-runtime and the original game folder Assets.zip. Press X once.
+
+The compatibility library reads up to 512 MiB per view into unmanaged memory. A full archive view needs about 244 MiB of extra memory. Only anonymous read-only views are supported. The host redirects the exact switch root Assets.zip read path to the game directory. Look for Alpha053 opening and Alpha052 first chance in the host log. Audio, timing and presentation remain experimental. No commercial game files included.
