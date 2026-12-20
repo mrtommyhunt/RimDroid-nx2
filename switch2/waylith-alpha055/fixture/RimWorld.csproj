@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyVersion>1.7.5028.893</AssemblyVersion><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><Compile Include="Test.cs"/><ProjectReference Include="Waylith.csproj"/></ItemGroup></Project>

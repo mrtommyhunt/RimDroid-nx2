@@ -1,0 +1,37 @@
+name: Waylith alpha055 managed build
+on:
+  push:
+    branches: [switch2/waylith-alpha055]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  managed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - name: Build updater and run synthetic bootstrap and clock
+        run: |
+          set -eu
+          src=switch2/waylith-alpha055
+          dotnet publish "$src/Update.csproj" -c Release -o tool
+          dotnet build "$src/fixture/RimWorld.csproj" -c Release -o sim
+          for f in sim/*.dll; do dotnet tool/Update.dll --test-row "$f"; done > sim/assemblies.sha256
+          dotnet tool/Update.dll sim verified
+          cp verified/*.dll sim/
+          dotnet sim/RimWorld.dll
+          for f in sim/*.dll; do dotnet tool/Update.dll --test-row "$f"; done > checked
+          cmp checked verified/assemblies.sha256
+          if dotnet tool/Update.dll sim invalid; then exit 1; fi
+          cp "$src/README.md" switch2/waylith-alpha022/Cecil-LICENSE.txt tool/
+          (cd tool && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha055-managed
+          path: tool/
+          if-no-files-found: error

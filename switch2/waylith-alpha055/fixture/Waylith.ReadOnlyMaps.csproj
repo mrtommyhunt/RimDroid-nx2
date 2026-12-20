@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyVersion>1.7.5028.893</AssemblyVersion></PropertyGroup><ItemGroup><Compile Include="Map.cs"/></ItemGroup></Project>
