@@ -9,6 +9,7 @@ struct Queue77 {
     void advance(){serving.fetch_add(1,std::memory_order_release);}
 };
 struct Watch77 {
+    Watch77(uint32_t head,uint64_t start):observed(head),since(start){}
     uint32_t observed;
     uint64_t since;
     unsigned polls=0;
