@@ -1,0 +1,32 @@
+name: Alpha084 managed input
+on:
+  push:
+    branches: [switch2/waylith-alpha084]
+    paths: ['switch2/waylith-alpha084/update/**','.github/workflows/input84.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - run: |
+          dotnet publish switch2/waylith-alpha084/update/Update84.csproj -c Release -o tool
+          dotnet build switch2/waylith-alpha084/sim/Waylith.Windowing.csproj -c Release -o sim
+          cd sim
+          echo "$(sha256sum Waylith.Windowing.dll | cut -d' ' -f1) $(stat -c%s Waylith.Windowing.dll) 0 Waylith.Windowing.dll" > assemblies.sha256
+          dotnet ../tool/Update84.dll . ../out --test
+          cp *.json ../out/
+          cd ../out
+          dotnet Waylith.Windowing.dll
+          cd ..
+          cd tool && sha256sum * > ../sums && mv ../sums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha084-input
+          path: tool/
