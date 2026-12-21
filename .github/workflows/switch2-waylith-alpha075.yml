@@ -241,7 +241,7 @@ jobs:
           grep -F 'ActiveIdMouseButton : 8;' imgui57/imgui_internal.h
           sed -i 's/ActiveIdMouseButton : 8;/ActiveIdMouseButton;/' imgui57/imgui_internal.h
           git init -q ft57
-          git -C ft57 fetch -q --depth=1 https://github.com/freetype/freetype.git 42608f77f20759dd6ddc9e0536788eaad70ea4b5
+          git -C ft57 fetch -q --depth=1 https://github.com/freetype/freetype.git 42608f77f20749dd6ddc9e0536788eaad70ea4b5
           git -C ft57 checkout -q --detach FETCH_HEAD
           git init -q vma-source
           git -C vma-source fetch --depth=1 https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git 1d8f600fd424278486eade7ed3e877c99f0846b1
