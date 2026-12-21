@@ -1,0 +1,38 @@
+name: Alpha085 optional managed fallback
+on:
+  push:
+    branches: [switch2/waylith-alpha085]
+    paths: ['switch2/waylith-alpha085/safe/**','switch2/waylith-alpha085/guardtest/**','.github/workflows/guard85.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - run: |
+          set -eo pipefail
+          d=switch2/waylith-alpha085
+          dotnet publish "$d/safe/Update85.csproj" -c Release -o tool
+          dotnet build "$d/guardtest/Waylith.Windowing.csproj" -c Release -o sim
+          cd sim
+          echo "$(sha256sum Waylith.Windowing.dll | cut -d' ' -f1) $(stat -c%s Waylith.Windowing.dll) 3 Waylith.Windowing.dll" > assemblies.sha256
+          dotnet ../tool/Update85.dll . ../out
+          cp *.json ../out/
+          cd ../out
+          dotnet Waylith.Windowing.dll 23593600 1
+          echo 'unsigned long Other(void){return 9;}' | gcc -shared -fPIC -x c - -o libwaylith_input84.so
+          dotnet Waylith.Windowing.dll 23593600 1
+          echo 'unsigned long WaylithPoll84(void){return 42;}' | gcc -shared -fPIC -x c - -o libwaylith_input84.so
+          dotnet Waylith.Windowing.dll 42 0
+          if dotnet ../tool/Update85.dll . ../bad; then exit 1; fi
+          cd ../tool && sha256sum * > ../sums && mv ../sums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha085-optional-guard
+          path: tool/
