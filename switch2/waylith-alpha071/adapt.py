@@ -88,7 +88,8 @@ with bank.open('a') as out:
     out.write(r'''
 extern "C" void Rd63Ref(unsigned tok,const char* owner,const char* name,const char* target,const char* method,unsigned dest){
     static std::atomic<unsigned> count63{0};
-    if(count63.fetch_add(1)>=128)return;
+    static std::atomic<unsigned> discovery71{0};
+    if((tok==0x0600198e || tok==0x06003831 ? discovery71 : count63).fetch_add(1)>=128)return;
     char line[400];
     snprintf(line,sizeof line,"Alpha071 JIT reference only thread=%x %08x %.72s::%.72s -> %.72s::%.72s %08x",
         unsigned(threadGetCurHandle()),tok,owner?owner:"?",name?name:"?",target?target:"?",method?method:"?",dest);
