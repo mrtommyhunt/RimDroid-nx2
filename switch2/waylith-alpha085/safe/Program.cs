@@ -22,13 +22,13 @@ class Update {
    var neutral=Instruction.Create(Ldc_I8,640L+(360L<<16));
    il.Add(Instruction.Create(Ldsfld,flag));il.Add(Instruction.Create(Brtrue,neutral));
    il.Add(start);il.Add(Instruction.Create(Stloc,v));il.Add(Instruction.Create(Leave,finish));
-   var scope=m.GetAssemblyRefs().FirstOrDefault(a=>a.Name=="System.Runtime")??m.CorLibTypes.AssemblyRef;
+   var importer=new Importer(m);
    var first=Instruction.Create(Pop);var second=Instruction.Create(Pop);
    foreach(var handler in new[]{first,second}){
       il.Add(handler);il.Add(Instruction.CreateLdcI4(1));il.Add(Instruction.Create(Stsfld,flag));il.Add(Instruction.Create(Leave,neutral));
       fn.Body.ExceptionHandlers.Add(new ExceptionHandler(ExceptionHandlerType.Catch){
         TryStart=start,TryEnd=first,HandlerStart=handler,HandlerEnd=handler==first?second:neutral,
-        CatchType=new TypeRefUser(m,"System",handler==first?"DllNotFoundException":"EntryPointNotFoundException",scope)});
+        CatchType=importer.Import(handler==first?typeof(DllNotFoundException):typeof(EntryPointNotFoundException))});
    }
    il.Add(neutral);il.Add(Instruction.Create(Ret));il.Add(finish);il.Add(Instruction.Create(Ret));call.Operand=fn;
  }
