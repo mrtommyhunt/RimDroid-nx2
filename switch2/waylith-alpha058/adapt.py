@@ -20,8 +20,12 @@ edit(bank,'ALPHA 057','ALPHA 058')
 
 # Verify both native page size sources before changing the System.Native query.
 native=r/'src/native/libs/System.Native'
-sysinfo=(core/'pal/src/misc/sysinfo.cpp').read_text()
-mapping=(core/'pal/src/map/libnx/mapping.cpp').read_text()
+def pinned(path):
+    return subprocess.check_output(['git','-C',str(r),'show','HEAD:src/coreclr/pal/src/'+path],text=True)
+sysinfo=pinned('misc/sysinfo.cpp')
+mapping=pinned('map/libnx/mapping.cpp')
+for path in ['misc/sysinfo.cpp','map/libnx/mapping.cpp']:
+    print('Alpha058 adapted PAL',path,[line.strip()[:110] for line in (core/'pal/src'/path).read_text().splitlines() if 'pagesize =' in line or 'size_t Page ' in line][:5])
 if '#if defined(TARGET_LIBNX)\n    pagesize = 4096;' not in sysinfo or 'constexpr size_t Page = 4096;' not in mapping:
     raise ValueError('libnx page size changed, review System.Native')
 io=native/'pal_io.c'
