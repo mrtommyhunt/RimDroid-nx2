@@ -18,12 +18,15 @@ jobs:
       - run: |
           dotnet publish switch2/waylith-alpha084/update/Update84.csproj -c Release -o tool
           dotnet build switch2/waylith-alpha084/sim/Waylith.Windowing.csproj -c Release -o sim
+          dotnet build switch2/waylith-alpha084/root/Assembly-CSharp.csproj -c Release -o sim
           cd sim
           echo "$(sha256sum Waylith.Windowing.dll | cut -d' ' -f1) $(stat -c%s Waylith.Windowing.dll) 0 Waylith.Windowing.dll" > assemblies.sha256
+          echo "$(sha256sum Assembly-CSharp.dll | cut -d' ' -f1) $(stat -c%s Assembly-CSharp.dll) 0 Assembly-CSharp.dll" >> assemblies.sha256
           dotnet ../tool/Update84.dll . ../out --test
-          cp *.json ../out/
+          cp *.json UnityStubs.dll ../out/
           cd ../out
           dotnet Waylith.Windowing.dll
+          dotnet Assembly-CSharp.dll
           cd ..
           cd tool && sha256sum * > ../sums && mv ../sums SHA256SUMS
       - uses: actions/upload-artifact@v4

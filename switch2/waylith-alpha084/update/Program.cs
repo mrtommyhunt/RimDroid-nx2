@@ -81,7 +81,53 @@ class Update {
    drain.Body.Instructions.Insert(0,Instruction.Create(Ldarg_0));drain.Body.Instructions.Insert(1,Instruction.Create(Call,run));
    Console.WriteLine("Alpha084 inserted pointer and key dispatch before "+drain.FullName);
  }
- static void Cursor(ModuleDefMD m)=>throw new InvalidOperationException();
+ static void Cursor(ModuleDefMD m,string root){
+   using var u=ModuleDefMD.Load(Path.Combine(root,"UnityStubs.dll"));
+   TypeDef U(string n)=>u.GetTypes().Single(t=>t.FullName=="UnityEngine."+n);
+   var gui=U("GUI");var evt=U("Event");var rect=U("Rect");var vec=U("Vector2");
+   var draw=gui.Methods.FirstOrDefault(x=>x.IsStatic&&x.Name=="DrawTexture"&&x.MethodSig.Params.Count==2&&x.MethodSig.Params[0].FullName=="UnityEngine.Rect"&&x.MethodSig.Params[1].FullName=="UnityEngine.Texture");
+   Check(draw!=null,"Need GUI.DrawTexture(Rect,Texture). Available: "+string.Join(" | ",gui.Methods.Where(f=>f.Name=="DrawTexture").Select(f=>f.FullName)));
+   var ctor=rect.Methods.Single(x=>x.IsInstanceConstructor&&x.MethodSig.Params.Count==4&&x.MethodSig.Params.All(p=>p.ElementType==ElementType.R4));
+   var origin=Fn(evt,"get_mousePosition",0);
+   Check(origin.ReturnType.FullName==vec.FullName,"Unexpected GUI coordinates");
+   var hook=m.GetTypes().Where(t=>t.FullName=="Verse.Root"||t.FullName=="Verse.Root_Entry").SelectMany(t=>t.Methods)
+      .Where(x=>x.Name=="OnGUI"&&x.HasBody&&x.ReturnType.ElementType==ElementType.Void&&x.MethodSig.Params.Count==0)
+      .OrderByDescending(x=>x.DeclaringType.FullName=="Verse.Root").FirstOrDefault();
+   Check(hook!=null,"Root.OnGUI absent");
+   Console.WriteLine("Pointer overlay "+hook.FullName);
+   var importer=new Importer(m,ImporterOptions.TryToUseTypeDefs);
+   var type=new TypeDefUser("WaylithCompatibility","Control84",m.CorLibTypes.Object.TypeDefOrRef){Attributes=TypeAttributes.Abstract|TypeAttributes.Sealed};
+   m.Types.Add(type);
+   var fn=new MethodDefUser("Pointer",MethodSig.CreateStatic(m.CorLibTypes.Void),MethodAttributes.Assembly|MethodAttributes.Static);
+   type.Methods.Add(fn);var body=fn.Body=new CilBody{InitLocals=true};
+   var point=new Local(importer.Import(vec.ToTypeSig()));body.Variables.Add(point);
+   var color=new Local(importer.Import(U("Color").ToTypeSig()));body.Variables.Add(color);
+   var a=body.Instructions;var end=Instruction.Create(Ret);
+   void Invoke(MethodDef callee)=>a.Add(Instruction.Create(callee.IsStatic?Call:Callvirt,importer.Import(callee)));
+   void F(float val)=>a.Add(Instruction.Create(Ldc_R4,val));
+   void Coord(string field,float offset){
+      a.Add(Instruction.Create(Ldloca,point));a.Add(Instruction.Create(Ldfld,importer.Import(vec.Fields.Single(x=>x.Name==field))));
+      F(offset);a.Add(Instruction.Create(Add));
+   }
+   void Bar(float dx,float dy,float width,float height){
+     Coord("x",dx);Coord("y",dy);F(width);F(height);a.Add(Instruction.Create(Newobj,importer.Import(ctor)));
+     Invoke(Fn(U("Texture2D"),"get_whiteTexture",0));Invoke(draw);
+   }
+   var current=Fn(evt,"get_current",0);
+   Invoke(current);a.Add(Instruction.Create(Brfalse,end));Invoke(current);Invoke(Fn(evt,"get_type",0));
+   a.Add(Instruction.CreateLdcI4(EnumVal(U("EventType"),"Repaint")));a.Add(Instruction.Create(Bne_Un,end));
+   Invoke(current);Invoke(origin);a.Add(Instruction.Create(Stloc,point));
+   Invoke(Fn(gui,"get_color",0));a.Add(Instruction.Create(Stloc,color));
+   var set=Fn(gui,"set_color",1);
+   Invoke(Fn(U("Color"),"get_black",0));Invoke(set);Bar(-8,-2,17,5);Bar(-2,-8,5,17);
+   Invoke(Fn(U("Color"),"get_white",0));Invoke(set);Bar(-7,0,15,1);Bar(0,-7,1,15);
+   a.Add(Instruction.Create(Ldloc,color));Invoke(set);a.Add(end);
+   var code=hook.Body.Instructions;
+   foreach(var ret in code.Where(i=>i.OpCode==Ret).ToArray()){
+      ret.OpCode=Call;ret.Operand=fn;code.Insert(code.IndexOf(ret)+1,Instruction.Create(Ret));
+   }
+   hook.Body.SimplifyBranches();hook.Body.OptimizeBranches();
+ }
  static int Main(string[] args){
  try{
    bool test=args.Length==3&&args[2]=="--test";
@@ -97,7 +143,7 @@ class Update {
      using var m=ModuleDefMD.Load(bytes);
      Check(m.IsILOnly&&!m.IsStrongNameSigned&&m.Assembly.Name.String+".dll"==name&&!m.GetTypes().Any(t=>t.Name=="Control84"),"Unexpected or already patched "+name);
      var tokens=m.GetTypes().SelectMany(t=>t.Methods).ToDictionary(t=>t.MDToken.Raw,t=>t.FullName);
-     if(name=="Waylith.Windowing.dll")Window(m,test);else Cursor(m);
+     if(name=="Waylith.Windowing.dll")Window(m,test);else Cursor(m,root);
      var opts=new ModuleWriterOptions(m);opts.MetadataOptions.Flags|=MetadataFlags.PreserveAll;
      using var buf=new MemoryStream();m.Write(buf,opts);var data=buf.ToArray();
      using var check=ModuleDefMD.Load(data);
