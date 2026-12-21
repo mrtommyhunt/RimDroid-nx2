@@ -1,0 +1,28 @@
+name: Alpha084 input inspection
+on:
+  push:
+    branches: [switch2/waylith-alpha084]
+    paths: ['switch2/waylith-alpha084/inspect/**','.github/workflows/inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - run: |
+          dotnet publish switch2/waylith-alpha084/inspect/Inspect84.csproj -c Release -o tool
+          mkdir test
+          cp tool/Inspect84.dll test/Waylith.Windowing.dll
+          dotnet tool/Inspect84.dll test report
+          test -s report
+          cd tool && sha256sum * > ../sums && mv ../sums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha084-inspect
+          path: tool/
