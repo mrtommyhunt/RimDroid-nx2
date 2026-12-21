@@ -1,0 +1,17 @@
+name: Waylith XML probe review
+on:
+  push:
+    branches: [switch2/waylith-alpha085]
+    paths: [.github/workflows/waylith-xml-check.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git grep -nE 'XML not visible|ExpansionDefs|Expansions.xml|ExpansionDef.xml|ExpansionDef[s]?/' -- switch2 | cut -c1-280 | head -50
+          git ls-files 'switch2/waylith-alpha083*' | head -40
