@@ -1,0 +1,42 @@
+name: Alpha083 expansion diagnostics
+on:
+  push:
+    branches: [switch2/waylith-alpha083]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - run: |
+          set -eo pipefail
+          d=switch2/waylith-alpha083
+          dotnet publish "$d/tool/Update83.csproj" -c Release -o tool
+          dotnet build "$d/fixture/Assembly-CSharp.csproj" -c Release -o fixture
+          cd fixture
+          echo '<Defs><ExpansionDef><defName>Core</defName></ExpansionDef></Defs>' > ExpansionDefs.xml
+          echo "$(sha256sum Assembly-CSharp.dll | cut -d' ' -f1) $(stat -c%s Assembly-CSharp.dll) 5 Assembly-CSharp.dll" > assemblies.sha256
+          dotnet ../tool/Update83.dll . ../patched .
+          cp *.json ../patched/
+          cd ../patched
+          dotnet Assembly-CSharp.dll
+          sudo mkdir -p /switch/waylith-alpha030-game
+          sudo chown "$(id -u)" /switch/waylith-alpha030-game
+          dotnet Assembly-CSharp.dll
+          cat /switch/waylith-alpha030-game/Alpha083.log
+          grep 'XML not visible' /switch/waylith-alpha030-game/Alpha083.log
+          grep "$(sha256sum Assembly-CSharp.dll | cut -d' ' -f1)" assemblies.sha256
+          if dotnet ../tool/Update83.dll . ../bad .; then exit 1; fi
+          cd ../tool
+          sha256sum * > ../sums && mv ../sums SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha083
+          path: tool/
