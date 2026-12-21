@@ -1,0 +1,25 @@
+name: Waylith Alpha086 popup updater
+on:
+  push:
+    branches: [switch2/waylith-alpha085]
+    paths: ['switch2/waylith-alpha086/**', '.github/workflows/switch2-waylith-alpha086.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  updater:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          dotnet publish switch2/waylith-alpha086/update -c Release -o /tmp/update -p:UseAppHost=false
+          bash switch2/waylith-alpha086/test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha086-popup
+          path: /tmp/update
