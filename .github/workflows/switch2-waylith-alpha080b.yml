@@ -1,0 +1,32 @@
+name: Alpha080b audio updater
+on:
+  push:
+    branches: [switch2/waylith-alpha080b]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.110'
+      - run: |
+          d=switch2/waylith-alpha080b
+          dotnet publish "$d/audio/Update80.csproj" -c Release -o audio
+          for shape in WRAPPED DIRECT; do
+            dotnet build "$d/fixture/UnityStubs.csproj" -t:Rebuild -p:DefineConstants="$shape" -c Release -o "$shape"
+            dotnet audio/Update80.dll --test "$shape" "out-$shape" | tee "$shape.log"
+            if [ "$shape" = WRAPPED ]; then grep 'Opened wrapper verified' "$shape.log"; fi
+            cp "$shape"/*.json "out-$shape/"
+            dotnet "out-$shape/UnityStubs.dll"
+          done
+          (cd audio && sha256sum * > ../sums && mv ../sums SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha080b-audio
+          path: audio/
