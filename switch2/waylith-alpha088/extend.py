@@ -26,7 +26,7 @@ for idx88,prefix88 in enumerate(['RyuJIT exact RX offset=', 'RyuJIT verified BRA
         return '''{
         static unsigned samples88;
         const unsigned sample88=__atomic_add_fetch(&samples88,1u,__ATOMIC_RELAXED);
-        if(sample88<=8 || sample88%256==0%s){
+        if(sample88<=8 || sample88%%256==0%s){
             %s
         }
     }'''%(' || status || passed!=allowed' if idx88==3 else '',m.group())
