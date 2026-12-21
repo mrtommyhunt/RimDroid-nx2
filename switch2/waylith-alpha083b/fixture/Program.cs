@@ -8,7 +8,7 @@ namespace RimWorld {
  static int end;static bool any;
  static void Init(){
  any=Array.Empty<string>().Any();
- if(Prefs.RandomBackgroundImage)BackgroundMain.overrideBGImage=RandomElement(ModLister.AllExpansions.Where(x=>x.active));
+ if(Prefs.RandomBackgroundImage)BackgroundMain.overrideBGImage=RandomElement(ModLister.AllExpansions.Where(x=>x.active)).BackgroundImage;
  else BackgroundMain.overrideBGImage=Prefs.BackgroundImageExpansion.BackgroundImage;
  BackgroundMain.SetupExpansionFadeData();end++;
  }
