@@ -5,7 +5,7 @@ struct Rd69Scope {
     Rd69Scope(MethodDesc* owner,MethodDesc* stub,PCCOR_SIGNATURE sig,DWORD len){
         if(!owner || !stub || !stub->IsILStub() || !stub->IsDynamicMethod() || stub->IsLCGMethod() ||
            stub->GetMemberDef()!=0x06000000 || owner->IsDynamicMethod() || owner->IsStatic() ||
-           owner->IsVarArgs() || owner->GetLoaderAllocator()->IsCollectible() ||
+           owner->IsVarArg() || owner->GetLoaderAllocator()->IsCollectible() ||
            stub->GetLoaderAllocator()->IsCollectible() || strcmp(owner->GetName(),"Invoke"))return;
         auto* mod=owner->GetModule();
         if(!mod || mod!=stub->GetModule() || mod->IsSystem() || !mod->GetPEAssembly())return;
