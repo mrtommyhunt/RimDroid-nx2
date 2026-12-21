@@ -1,0 +1,21 @@
+name: Inspect pinned Waylith runtime limits
+on:
+  push:
+    branches: [switch2/waylith-alpha085]
+    paths: [.github/workflows/waylith-pool-inspect.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git grep -nEi '536870912|512 ?\* ?1024|GCHeapHardLimit|GCReserve result|0x20000000|setvbuf|RyuJIT exact|CoreCLR reader mask|StackReservation size|ALPHA STAGE: %s' -- switch2/waylith-* | cut -c1-200 | head -120
+          git init sdk
+          git -C sdk fetch --depth 1 https://github.com/pixelomer/dotnet-switch.git da840208eb6501c971a254bd6967500a58c4010f
+          git -C sdk checkout FETCH_HEAD
+          cd sdk
+          git grep -niE '536870912|512 ?\* ?1024|GCHeapHardLimit|GCReserve result|0x20000000|setvbuf|GC_POOL|GC_POOL_SIZE|GCCommit|GCRegionRange' | cut -c1-210 | head -100
