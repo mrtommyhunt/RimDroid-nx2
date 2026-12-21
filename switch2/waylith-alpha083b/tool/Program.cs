@@ -161,7 +161,7 @@ try{
       var images=il.Where(i=>Is(i,"get_BackgroundImage")&&i.OpCode==OpCodes.Callvirt).ToArray();
       Check(images.Length==2,"Unexpected image paths");
       var random=il.Single(i=>Is(i,"RandomElement"));
-      var any=(MethodSpec)il.First(i=>Is(i,"Any")&&i.Operand is MethodSpec);
+      var any=(MethodSpec)il.First(i=>Is(i,"Any")&&i.Operand is MethodSpec).Operand;
       var test=new MethodSpecUser(any.Method,new GenericInstMethodSig(background.ReturnType));
       Check(Is(il[il.IndexOf(random)-1],"Where"),"Unexpected random source");
       foreach(var target in images.Append(random)){
