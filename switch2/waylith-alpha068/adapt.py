@@ -250,13 +250,21 @@ edit(main,a,r'''            if(rd22Game){
                 alphaSync(waylith);
             }
 '''+a)
-edit(main,'"PINVOKE_OVERRIDE"};', '"System.Globalization.PredefinedCulturesOnly","PINVOKE_OVERRIDE"};')
-edit(main,',resolver19};',',rd22Game?"false":"true",resolver19};')
-edit(main,'(rd22Game||rd19.selected>=7)?8:7','(rd22Game||rd19.selected>=7)?9:8')
+src=main.read_text()
+count68='(rd22Game||rd19.selected>=7)?8:7'
+assert src.count(count68)==1
+end=src.index(count68)
+start=src.rindex('const char* keys[]=',0,end)
+block=src[start:end]
+assert block.count('"PINVOKE_OVERRIDE"};')==1 and block.count(',resolver19};')==1,block[-1000:]
+block=block.replace('"PINVOKE_OVERRIDE"};', '"System.Globalization.PredefinedCulturesOnly","PINVOKE_OVERRIDE"};').replace(',resolver19};',',rd22Game?"false":"true",resolver19};')
+src=src[:start]+block+src[end:].replace(count68,'(rd22Game||rd19.selected>=7)?9:8',1)
 a='const int hr=coreclr_execute_assembly(host,domain,0,nullptr,'
-edit(main,a,r'''const char* args68[]={"-savedatafolder=/switch/waylith-alpha030-game/UserData",nullptr};
+pos=src.index(a,start)
+assert 'selectedPath' in src[pos:pos+200],src[pos:pos+200]
+main.write_text(src[:pos]+r'''const char* args68[]={"-savedatafolder=/switch/waylith-alpha030-game/UserData",nullptr};
                 if(rd22Game)WaylithStartupTrace("Alpha068 requesting save root /switch/waylith-alpha030-game/UserData");
-                const int hr=coreclr_execute_assembly(host,domain,rd22Game?1:0,rd22Game?args68:nullptr,''')
+                const int hr=coreclr_execute_assembly(host,domain,rd22Game?1:0,rd22Game?args68:nullptr,'''+src[pos+len(a):])
 a='    rd38Progress(assembly,method);'
 edit(bank,a,a+r'''
     if(method && assembly && (!strcmp(method,"EnsureEnglish") || !strcmp(method,"get_SaveDataFolderPath") ||
