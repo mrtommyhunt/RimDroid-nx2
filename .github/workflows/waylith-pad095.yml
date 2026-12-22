@@ -1,0 +1,25 @@
+name: Waylith Alpha095 controller updater
+on:
+  push:
+    branches: [switch2/waylith-alpha085]
+    paths: ['switch2/waylith-alpha095/update/**','switch2/waylith-alpha095/fixture/**','.github/workflows/waylith-pad095.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controller:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          dotnet publish switch2/waylith-alpha095/update -o /tmp/update95 -p:UseAppHost=false
+          bash switch2/waylith-alpha095/fixture/test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waylith-alpha095-controls
+          path: /tmp/update95
