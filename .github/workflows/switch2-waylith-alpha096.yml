@@ -266,7 +266,8 @@ jobs:
           tags: rd-coreclr-sdk:latest
           cache-from: type=gha,scope=nx2-sdk-v012
           cache-to: type=gha,scope=nx2-sdk-v012,mode=max,ignore-error=true
-      - name: Verify VMA 3.3.0 and exercise allocator on lavapipe
+      - name: Fetch and verify graphics dependencies
+        timeout-minutes: 5
         run: |
           set -eu
           git init -q imgui57
@@ -282,8 +283,14 @@ jobs:
           git -C vma-source fetch --depth=1 https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git 1d8f600fd424278486eade7ed3e877c99f0846b1
           git -C vma-source checkout -q --detach FETCH_HEAD
           test "$(git -C vma-source rev-parse HEAD:include/vk_mem_alloc.h)" = 8df03649b5b97acc1e43839d2857d32d267958ca
-          sudo apt-get update -qq
+      - name: Install graphics and ARM64 test dependencies
+        timeout-minutes: 5
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update -qq
           sudo apt-get install -y libfreetype-dev libvulkan-dev mesa-vulkan-drivers gcc-aarch64-linux-gnu qemu-user
+      - name: Validate ARM64 layout and rendering
+        timeout-minutes: 5
+        run: |
           g++ -Wall -Werror -fsanitize=undefined switch2/waylith-alpha054/test.cpp -o /tmp/layout54 && /tmp/layout54
           python3 switch2/waylith-alpha054/emit54.py > /tmp/arm54.c
           aarch64-linux-gnu-gcc -static -O2 /tmp/arm54.c -o /tmp/arm54
@@ -296,6 +303,9 @@ jobs:
           g++ -std=c++17 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha080/test68.cpp -o /tmp/test68 && /tmp/test68
           g++ -std=c++17 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha080/test65.cpp -o /tmp/test65 && /tmp/test65
           g++ -std=c++17 -Wall -Werror -fsanitize=undefined switch2/waylith-alpha080/test.cpp -o /tmp/font59 && /tmp/font59
+      - name: Run bridge and Vulkan allocator tests
+        timeout-minutes: 5
+        run: |
           bash switch2/waylith-alpha080/compile.sh test
           g++ -std=gnu++17 -pthread -O1 -Ivma-source/include switch2/waylith-alpha050/{vma50.cpp,test.cpp} -lvulkan -o /tmp/vma-check
           export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name 'lvp*.json' -print -quit)"
